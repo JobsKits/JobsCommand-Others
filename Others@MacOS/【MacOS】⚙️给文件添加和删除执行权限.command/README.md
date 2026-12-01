@@ -31,7 +31,7 @@
 
 - ✝️ **面向信仰编程**
 
-- 🔔 **温馨提示**：这个自述文件和同目录脚本是一一对应关系。双击脚本后，会先打印本文件内容并阻塞等待回车，避免误操作。
+- 🔔 **温馨提示**：这个自述文件和同目录脚本是一一对应关系。双击脚本后，会先显示脚本内置自述并等待回车，避免误操作。
 
 - 脚本日志默认写入：
 
@@ -60,7 +60,7 @@ chmod +x './【MacOS】⚙️给文件添加和删除执行权限.command'
 ./【MacOS】⚙️给文件添加和删除执行权限.command
 ```
 
-> 运行后先阅读终端打印的 README，确认无误后按回车继续。
+> 运行后先阅读脚本内置自述，确认无误后按回车继续。
 
 ## <span id="jobs-toc-heading-5" data-jobs-toc="v2">四、🧭 工作流程 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
@@ -77,6 +77,7 @@ graph TD
 
 - 只修改文件权限，不会修改内容。
 - 拖入目录时会修改目录本身权限，不会递归处理内部文件。
+- 符号链接会跳过并计入失败。可直接选择它所指向的文件或目录。
 
 ## <span id="jobs-toc-heading-7" data-jobs-toc="v2">六、📁 文件结构 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
@@ -93,5 +94,7 @@ $TMPDIR/【MacOS】⚙️给文件添加和删除执行权限.log
 ```
 
 **终端配色保护：** 独立运行时，在支持完整保存与恢复配色的交互终端中临时使用黑底白字及统一强调色；正常结束、失败或可捕获中断后恢复进入前的配色，不修改终端全局偏好或 Shell 启动配置。不支持完整保护、无交互终端、`NO_COLOR`、既有纯文本模式和 Sourcetree 场景不切换配色，并沿用纯文本输出约定。强制终止（如 `kill -9`）无法由脚本自身保证恢复，请使用运行时显示的独立恢复入口。
+
+用 fzf 选择添加或删除，按回车确认，Esc 取消。路径处理继续尝试其余项目，结尾报告部分失败并返回非零；日志使用 `$TMPDIR` 或系统临时目录。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

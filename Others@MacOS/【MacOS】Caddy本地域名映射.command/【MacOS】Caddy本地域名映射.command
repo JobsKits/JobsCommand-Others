@@ -1686,9 +1686,9 @@ prompt_local_target() {
   while true; do
     if [[ -z "$input" ]]; then
       jobs_prompt_output --question highlight_echo "请输入本地地址+端口"
-      echo "示例：localhost:5173 或 127.0.0.1:8080 或 http://localhost:5173"
+      info_echo "示例：localhost:5173 或 127.0.0.1:8080 或 http://localhost:5173"
       printf "> "
-      IFS= read -r input
+      IFS= read -r input || return 130
     fi
 
     input="$(trim_text "$input")"
@@ -1708,7 +1708,7 @@ prompt_local_target() {
     fi
 
     warn_echo "本地地址+端口格式不合法，请重新输入。"
-    echo "示例：localhost:5173 / 127.0.0.1:8080 / http://localhost:5173"
+    info_echo "示例：localhost:5173 / 127.0.0.1:8080 / http://localhost:5173"
     input=""
   done
 }
@@ -1721,7 +1721,7 @@ prompt_map_domain() {
       jobs_prompt_output --question highlight_echo "请输入需要映射的 URL 字符串名"
       echo "示例：jobs.pdf.com 或 jobs.pdf.test"
       printf "> "
-      IFS= read -r input
+      IFS= read -r input || return 130
     fi
 
     input="$(trim_text "$input")"
@@ -2058,10 +2058,10 @@ post_check() {
 
   echo ""
   note_echo "常用自检命令："
-  echo "curl -vk https://${MAP_DOMAIN}/"
-  echo "dscacheutil -q host -a name ${MAP_DOMAIN}"
-  echo "sudo lsof -nP -iTCP:443 -sTCP:LISTEN"
-  echo "cat ${CADDYFILE}"
+  log "curl -vk https://${MAP_DOMAIN}/"
+  log "dscacheutil -q host -a name ${MAP_DOMAIN}"
+  log "sudo lsof -nP -iTCP:443 -sTCP:LISTEN"
+  log "cat ${CADDYFILE}"
 }
 # 封装 open_target_url 对应的独立处理逻辑。
 open_target_url() {
@@ -2107,9 +2107,9 @@ run_main_business_flow() {
   maybe_stop_only_after_cleanup
 
   # 执行当前流程中的独立业务步骤：处理当前语句。
-  [[ -n "$LOCAL_URL" ]] || prompt_local_target ""
+  [[ -n "$LOCAL_URL" ]] || prompt_local_target "" || return $?
   # 执行当前流程中的独立业务步骤：处理当前语句。
-  [[ -n "$MAP_DOMAIN" ]] || prompt_map_domain ""
+  [[ -n "$MAP_DOMAIN" ]] || prompt_map_domain "" || return $?
 
   # 执行安装步骤，并保留命令失败信息供后续排查。
   install_homebrew
