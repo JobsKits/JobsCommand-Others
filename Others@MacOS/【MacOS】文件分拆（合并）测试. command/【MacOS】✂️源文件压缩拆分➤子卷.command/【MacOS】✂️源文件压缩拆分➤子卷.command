@@ -1284,7 +1284,7 @@ jobs_fzf_probe() {
   jobs_fzf_bounded_probe /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND "$candidate" --version >/dev/null 2>&1 || return 1
   output="$(print -r -- "P"$'\t'"$probe" | jobs_fzf_bounded_probe /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND \
     "$candidate" --filter="$probe" --delimiter=$'\t' --with-nth=2.. --no-multi --sync --print-query --layout=reverse --height=60% --border \
-      --bind='up:up,down:down,tab:down,shift-tab:up' --expect=left --header='↑/↓ 选择；回车确认；← 返回上一层；Esc / Ctrl+C 取消')" || result=$?
+      --bind='up:up,down:down,tab:down,shift-tab:up' --expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left --header='↑/↓ 选择；回车确认；← 返回上一层；Esc / Ctrl+C 取消')" || result=$?
   (( result == 0 )) && [[ "${output##*$'\n'}" == P$'\t'"$probe" ]]
 }
 
@@ -1449,7 +1449,7 @@ check_environment() {
     fi
   done
   jobs_fzf_ensure || return $?
-  printf '' | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE='' fzf --filter='' --multi --print-query --expect=left \
+  printf '' | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE='' fzf --filter='' --multi --print-query --expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left \
     --header='' --footer='' --bind='enter:toggle,ctrl-a:select-all,ctrl-d:deselect-all,space:transform:if [ "${FZF_SELECT_COUNT:-0}" -gt 0 ]; then echo accept; else echo abort; fi' \
     >/dev/null 2>> "$LOG_FILE" || probe_rc=$?
   if (( probe_rc > 1 )); then
@@ -1526,12 +1526,45 @@ parse_fzf_output() {
     FZF_LINES+=("$line")
   done <<< "$output"
 }
+# 左方向键结束当前编辑，并将返回动作与字符串输入分开。
+jobs_config_back_widget() {
+  config_back=1
+  BUFFER=''
+  # 页切换前清掉已排队的按键，上一页只接受返回后重新按下的键。
+  local pending_key=''
+  while IFS= read -sk 1 -t 0.15 pending_key 2>/dev/null; do
+    :
+  done
+  zle accept-line
+}
+# 仅读取配置页；专用键位不改动用户的默认绑定。
+jobs_read_config_line() {
+  local KEYTIMEOUT=30 sequence=''
+  local prompt="$1" answer='' config_back=0 read_result=0
+  if [[ -t 0 ]]; then
+    zle -N jobs_config_back_widget
+    bindkey -N jobs-config-line emacs
+    for sequence in $'\e[D' $'\eOD' $'\e\e[D' $'\e\eOD' $'\e[1;'{2..8}D; do
+      bindkey -M jobs-config-line "$sequence" jobs_config_back_widget || { read_result=1; break; }
+    done
+    (( read_result != 0 )) || vared -e -M jobs-config-line -m jobs-config-line -p "${prompt//\%/%%}" answer || read_result=$?
+    bindkey -D jobs-config-line
+    (( config_back == 0 )) || return 10
+    (( read_result == 0 )) || return 1
+  else
+    IFS= read -r "answer?$prompt" || return 1
+  fi
+  REPLY="$answer"
+}
 # 验证 MiB 输入并转换成至少一个字节的整数上限。
 set_custom_limit() {
-  local custom_mb='' answer='' bytes=''
+  local custom_mb='' bytes='' input_result=0
   while true; do
-    jobs_prompt_output --question log '➤ 输入自定义上限（MiB，可带小数）；直接回车返回标准选择：'
-    IFS= read -r custom_mb || return 2
+    input_result=0
+    jobs_read_config_line "$(jobs_prompt_render '➤ 输入自定义上限（MiB，可带小数）；直接回车或 ← 返回标准选择：')" || input_result=$?
+    (( input_result == 10 )) && return 3
+    (( input_result == 0 )) || return 2
+    custom_mb="$REPLY"
     [[ -n "$custom_mb" ]] || return 3
     if [[ ! "$custom_mb" =~ '^[0-9]+([.][0-9]+)?$' ]]; then
       warn_echo '请输入大于 0 的数字。'
@@ -1542,9 +1575,11 @@ set_custom_limit() {
       warn_echo '上限必须至少为 1 字节，且不能超过可精确表示的范围。'
       continue
     fi
-    jobs_prompt_output --question log "➤ 分卷上限：${custom_mb} MiB（${bytes} 字节）；回车确认，任意字符重新输入："
-    IFS= read -r answer || return 2
-    if [[ -z "$answer" ]]; then
+    input_result=0
+    jobs_read_config_line "$(jobs_prompt_render "➤ 分卷上限：${custom_mb} MiB（${bytes} 字节）；回车确认，← 或输入任意字符重新输入：")" || input_result=$?
+    (( input_result == 10 )) && continue
+    (( input_result == 0 )) || return 2
+    if [[ -z "$REPLY" ]]; then
       MAX_CHUNK_BYTES="$bytes"
       MAX_CHUNK_LABEL="${custom_mb} MiB"
       return 0
@@ -1553,15 +1588,28 @@ set_custom_limit() {
 }
 # 通过根层 fzf 选择上限，取消时不形成执行计划。
 choose_split_standard() {
-  local output='' choice='' selection_rc=0 custom_rc=0
+  local has_parent="${1:-0}" output='' choice='' selection_rc=0 custom_rc=0 hint='Enter 确认；Esc 取消'
+  local -a return_options=()
+  if (( has_parent )); then
+    return_options=(--expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left)
+    hint+='；← 返回目标路径'
+  fi
   while true; do
     selection_rc=0
     output="$(printf '%s\n' '50MiB|50 MiB（默认）' '100MiB|100 MiB' '1900MiB|1900 MiB' 'CUSTOM|自定义 MiB' | \
       FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE='' fzf --no-multi --print-query --query="$STANDARD_QUERY" \
         --height=12 --layout=reverse --border --delimiter='|' --with-nth=2 \
-        --header='Enter 确认；Esc 取消' --footer='Enter 确认；Esc 取消' --prompt='分卷上限 > ')" || selection_rc=$?
+        "${return_options[@]}" --header="$hint" --footer="$hint" --prompt='分卷上限 > ')" || selection_rc=$?
     parse_fzf_output "$output"
     STANDARD_QUERY="${FZF_LINES[1]:-}"
+    if (( has_parent && (selection_rc == 0 || selection_rc == 1) )) && [[ "${FZF_LINES[2]:-}" == (left|shift-left|alt-left|ctrl-left|alt-shift-left|ctrl-shift-left|ctrl-alt-left|ctrl-alt-shift-left) ]]; then
+      local queued_key=''
+      # 退页后必须重新按键，避免将离开页排队的回车交给上一页。
+      if [[ -t 0 || -t 2 ]]; then
+        while IFS= read -sk 1 -t 0.15 queued_key 2>/dev/null; do :; done
+      fi
+      return 3
+    fi
     if (( selection_rc == 130 || selection_rc == 1 )); then
       return 2
     fi
@@ -1569,7 +1617,7 @@ choose_split_standard() {
       error_echo "fzf 标准选择失败（退出码 $selection_rc）。"
       return 1
     fi
-    choice="${FZF_LINES[2]%%|*}"
+    choice="${FZF_LINES[$((2 + has_parent))]%%|*}"
     case "$choice" in
       50MiB) MAX_CHUNK_BYTES=$((50 * 1024 * 1024)); MAX_CHUNK_LABEL='50 MiB' ;;
       100MiB) MAX_CHUNK_BYTES=$((100 * 1024 * 1024)); MAX_CHUNK_LABEL='100 MiB' ;;
@@ -1617,12 +1665,19 @@ find_large_files() {
 select_empty_files_action() {
   local output='' selection_rc=0
   output="$(printf '%s\n' 'RETURN|重新选择分卷上限' 'CANCEL|结束' | \
-    FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE='' fzf --no-multi --print-query --expect=left \
+    FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE='' fzf --no-multi --print-query --expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left \
       --height=12 --layout=reverse --border --delimiter='|' --with-nth=2 \
       --header='没有符合条件的文件；← 返回标准；Enter 确认；Esc 取消' \
       --footer='← 返回标准；Enter 确认；Esc 取消' --prompt='无待拆分文件 > ')" || selection_rc=$?
   parse_fzf_output "$output"
-  [[ "${FZF_LINES[2]:-}" == left ]] && return 3
+  if [[ "${FZF_LINES[2]:-}" == (left|shift-left|alt-left|ctrl-left|alt-shift-left|ctrl-shift-left|ctrl-alt-left|ctrl-alt-shift-left) ]]; then
+    local queued_key=''
+    # 退页后必须重新按键，避免将离开页排队的回车交给上一页。
+    if [[ -t 0 || -t 2 ]]; then
+      while IFS= read -sk 1 -t 0.15 queued_key 2>/dev/null; do :; done
+    fi
+    return 3
+  fi
   (( selection_rc == 130 || selection_rc == 1 )) && return 2
   if (( selection_rc != 0 )); then
     error_echo "fzf 无数据选择失败（退出码 $selection_rc）。"
@@ -1642,12 +1697,19 @@ select_large_files() {
   done
   local hints='Enter 勾选/取消；Space 确认；Ctrl+A 全选；Ctrl+D 清空；← 返回标准；Esc 取消'
   output="$(printf '%s\n' "${rows[@]}" | FZF_DEFAULT_OPTS='' FZF_DEFAULT_OPTS_FILE='' fzf \
-    --multi --print-query --expect=left --query="$FILE_QUERY" --height=80% --layout=reverse --border \
+    --multi --print-query --expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left --query="$FILE_QUERY" --height=80% --layout=reverse --border \
     --delimiter=$'\t' --with-nth=2.. --header="$hints" --footer="$hints" --prompt='待拆分文件 > ' \
     --bind='enter:toggle,ctrl-a:select-all,ctrl-d:deselect-all,space:transform:if [ "${FZF_SELECT_COUNT:-0}" -gt 0 ]; then echo accept; else echo abort; fi')" || selection_rc=$?
   parse_fzf_output "$output"
   FILE_QUERY="${FZF_LINES[1]:-}"
-  [[ "${FZF_LINES[2]:-}" == left ]] && return 3
+  if [[ "${FZF_LINES[2]:-}" == (left|shift-left|alt-left|ctrl-left|alt-shift-left|ctrl-shift-left|ctrl-alt-left|ctrl-alt-shift-left) ]]; then
+    local queued_key=''
+    # 退页后必须重新按键，避免将离开页排队的回车交给上一页。
+    if [[ -t 0 || -t 2 ]]; then
+      while IFS= read -sk 1 -t 0.15 queued_key 2>/dev/null; do :; done
+    fi
+    return 3
+  fi
   if (( selection_rc == 130 || selection_rc == 1 )); then
     return 2
   fi
@@ -1852,10 +1914,11 @@ run_selected_files() {
 }
 # 循环编排标准和文件选择，返回动作只改变计划，不执行拆分。
 plan_and_split() {
-  local selection_rc=0
+  local has_parent="$1" selection_rc=0
   while true; do
     selection_rc=0
-    choose_split_standard || selection_rc=$?
+    choose_split_standard "$has_parent" || selection_rc=$?
+    (( selection_rc == 3 )) && return 3
     if (( selection_rc == 2 )); then
       info_echo '已取消标准选择。'
       return 0
@@ -1888,13 +1951,25 @@ plan_and_split() {
     return $?
   done
 }
+# 只有交互输入过路径时，上限选择才提供返回路径。
+choose_and_split() {
+  local has_parent=0 result=0
+  (( $# == 0 )) && has_parent=1
+  while true; do
+    require_target_directory "$@"
+    STANDARD_QUERY=''
+    FILE_QUERY=''
+    result=0
+    plan_and_split "$has_parent" || result=$?
+    (( result == 3 )) || return "$result"
+  done
+}
 # 编排自述、只读检查、路径输入和分卷执行。
 main() {
   show_script_intro_and_wait # 首先显示用途与影响范围，回车确认后继续。
   initialize_runtime # 确认后初始化日志、脚本定位和运行选项。
   check_environment # 验证系统工具及 fzf，缺失时安全停止。
-  require_target_directory "$@" # 接收单文件、目录或位置参数。
-  plan_and_split # 先完成可返回的选择，再拆分并校验已选文件。
+  choose_and_split "$@" # 完成可返回的路径、上限和文件选择，再拆分校验。
 }
 
 main "$@"

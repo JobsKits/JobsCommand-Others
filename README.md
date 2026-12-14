@@ -31,10 +31,11 @@
   - [【MacOS】🧩子卷➤合而为一源文件.command](#jobs-toc-heading-22)
   - [【MacOS】🧬MD5.command](#jobs-toc-heading-23)
   - [【MacOS】时间戳转换工具.command](#jobs-toc-heading-24)
-  - [【MacOS】静态网页截全图.command](#jobs-toc-heading-25)
-  - [【MacOS】🎈双击打开当前路径终端.command](#jobs-toc-heading-26)
-  - [【MacOS】📦Fastfile.command](#jobs-toc-heading-27)
-  - [【MacOS】🧮双击文件数统计.command](#jobs-toc-heading-28)
+  - [【MacOS】导出Mermaid图.command](#jobs-toc-heading-25)
+  - [【MacOS】静态网页截全图.command](#jobs-toc-heading-26)
+  - [【MacOS】🎈双击打开当前路径终端.command](#jobs-toc-heading-27)
+  - [【MacOS】📦Fastfile.command](#jobs-toc-heading-28)
+  - [【MacOS】🧮双击文件数统计.command](#jobs-toc-heading-29)
 
 </details>
 <!-- jobs-toc:end -->
@@ -71,6 +72,7 @@
 - `【MacOS】🎈双击打开当前路径终端.command`
 - `【MacOS】🧮双击文件数统计.command`
 - `【MacOS】⚙️运行授权.command`
+- `【MacOS】导出Mermaid图.command`
 - `【MacOS】静态网页截全图.command`
 
 ## 三、<span id="repository-layout">目录结构</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
@@ -107,6 +109,7 @@ Others@MacOS/
 ├── 【MacOS】去乱码.command/  # 1 个入口
 ├── 【MacOS】文件分拆（合并）测试. command/  # 2 个入口
 ├── 【MacOS】时间戳转换工具.command/  # 1 个入口
+├── 【MacOS】导出Mermaid图.command/  # 1 个入口
 ├── 【MacOS】静态网页截全图.command/  # 1 个入口
 ├── 【MacOS】🎈双击打开当前路径终端.command/  # 1 个入口
 ├── 【MacOS】📦Fastfile.command/  # 1 个入口
@@ -115,7 +118,7 @@ Others@MacOS/
 
 ## 四、<span id="script-workflows">脚本执行流程</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-MacOS 目录共有 21 个用户入口，Release 目录另有 1 个 MD5 入口（按主 `.command` 文本脚本计数，不含公共模块、测试及资源；依据当前目录，2026-10-26）。这里只列本仓维护的主入口；独立子 Git、测试、函数库及打包资源模板不作为用户运行入口。步骤来自静态源码与配套说明，未执行安装、清理、构建或 Git 写操作。
+按 2026-12-13 的目录统计，MacOS 有 24 个 `.command` 入口，WindowsOS 有 18 个双击入口。这里只列本仓维护的主入口；独立子 Git、测试、函数库及打包资源模板不作为用户运行入口。步骤来自静态源码与配套说明，未执行安装、清理、构建或 Git 写操作。
 
 当前入口使用脚本内置自述，README 用于运行前静态阅读；具体处理范围与交互以各入口的源码和下方流程为准。
 
@@ -267,7 +270,16 @@ MacOS 目录共有 21 个用户入口，Release 目录另有 1 个 MD5 入口（
 - 识别时间单位，调用系统日期工具转换。
 - 显示转换结果，继续输入或退出。
 
-### <span id="jobs-toc-heading-25" data-jobs-toc="v2">[【MacOS】静态网页截全图.command](<./Others@MacOS/【MacOS】静态网页截全图.command/【MacOS】静态网页截全图.command>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-25" data-jobs-toc="v2">[【MacOS】导出Mermaid图.command](<./Others@MacOS/【MacOS】导出Mermaid图.command/【MacOS】导出Mermaid图.command>)</span><!-- jobs-toc:heading-end -->
+
+直接从 Markdown 导出完整的 Mermaid 图，适合较长的流程图和时序图。
+
+- 输入或拖入 Markdown 文件或目录，递归读取文件中的各张图。
+- 输入或拖入输出文件夹，回车使用系统桌面。选择格式、倍率和主题后确认导出。
+- 在仓库根目录运行 `node --test Tests/MermaidExporter.test.cjs` 验证双端输入、递归和重名保护。设置环境变量 `JOBS_MERMAID_RENDER_TEST=1` 可同时验证真实渲染，需要本地浏览器和渲染依赖，首次会按需下载。
+- 两端均提供独立工具包，详情见 [MacOS 操作说明](<./Others@MacOS/【MacOS】导出Mermaid图.command/README.md>) 和 [WindowsOS 操作说明](<./Others@WindowsOS/【WindowsOS】导出Mermaid图.ps1/README.md>)。
+
+### <span id="jobs-toc-heading-26" data-jobs-toc="v2">[【MacOS】静态网页截全图.command](<./Others@MacOS/【MacOS】静态网页截全图.command/【MacOS】静态网页截全图.command>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 将本地 HTML 整页或指定元素截图为图片。
 
@@ -275,7 +287,7 @@ MacOS 目录共有 21 个用户入口，Release 目录另有 1 个 MD5 入口（
 - 输入 CSS 选择器；留空时使用整页模式。
 - 启动无头浏览器完成截图，并在 [**Finder**](https://support.apple.com/guide/mac-help/mchlp2605/mac) 定位结果。
 
-### <span id="jobs-toc-heading-26" data-jobs-toc="v2">[【MacOS】🎈双击打开当前路径终端.command](<./Others@MacOS/【MacOS】🎈双击打开当前路径终端.command/【MacOS】🎈双击打开当前路径终端.command>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-27" data-jobs-toc="v2">[【MacOS】🎈双击打开当前路径终端.command](<./Others@MacOS/【MacOS】🎈双击打开当前路径终端.command/【MacOS】🎈双击打开当前路径终端.command>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 在脚本对应目录打开系统终端。
 
@@ -283,7 +295,7 @@ MacOS 目录共有 21 个用户入口，Release 目录另有 1 个 MD5 入口（
 - 通过 AppleScript 打开 [**Terminal**](https://support.apple.com/guide/terminal/welcome/mac) 并执行 cd。
 - 在新终端继续操作；以脚本中实际窗口处理逻辑为准。
 
-### <span id="jobs-toc-heading-27" data-jobs-toc="v2">[【MacOS】📦Fastfile.command](<./Others@MacOS/【MacOS】📦Fastfile.command/【MacOS】📦Fastfile.command>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-28" data-jobs-toc="v2">[【MacOS】📦Fastfile.command](<./Others@MacOS/【MacOS】📦Fastfile.command/【MacOS】📦Fastfile.command>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 为检测到的工程准备或打开 [**fastlane**](https://fastlane.tools/) 的 Fastfile。
 
@@ -291,7 +303,7 @@ MacOS 目录共有 21 个用户入口，Release 目录另有 1 个 MD5 入口（
 - 查找现有 Fastfile，缺失时按脚本模板创建。
 - 选择编辑器或 Finder 打开目标文件，后续打包使用其中配置。
 
-### <span id="jobs-toc-heading-28" data-jobs-toc="v2">[【MacOS】🧮双击文件数统计.command](<./Others@MacOS/【MacOS】🧮双击文件数统计.command/【MacOS】🧮双击文件数统计.command>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-29" data-jobs-toc="v2">[【MacOS】🧮双击文件数统计.command](<./Others@MacOS/【MacOS】🧮双击文件数统计.command/【MacOS】🧮双击文件数统计.command>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 统计目标目录中的文件数量。
 

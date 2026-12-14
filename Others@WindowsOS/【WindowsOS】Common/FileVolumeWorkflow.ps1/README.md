@@ -8,7 +8,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-Jobs 文件分卷交互；默认使用跨平台原始卷，旧 JobsSplit-1/gzip 通过 -LegacyManifest 保留。；统一选择器的返回、取消与错误，不把空结果当成默认执行。
+Jobs 文件分卷交互；默认使用跨平台原始卷，旧 JobsSplit-1/gzip 通过 -LegacyManifest 保留。；区分选择、返回、取消和失败。原始分卷的自定义上限及拆分／合并确认页支持左方向键回到上一配置，精确 `YES` 才执行。
 
 ## 一、用途与调用 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

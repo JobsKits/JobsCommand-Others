@@ -62,7 +62,7 @@
 
 正常运行先显示用途并等待回车，写操作按提示精确输入 `YES`；取消使用 Ctrl+C，输入重定向或 EOF 时停止。`.cmd` 为本次 PowerShell 进程指定执行策略，不持久修改本机策略；企业组策略仍优先。
 
-原始分卷模式需要本机可用的 [**fzf**](https://github.com/junegunn/fzf)。回车选择、Esc 取消；目录文件列表支持 `←` 返回上限选择，自定义输入回车返回标准上限。指定 `-LimitMiB` 后没有上限选择层，文件列表用 Esc 取消。空选、取消及选择器失败均不执行业务。缺依赖只提示并停止，不自动安装。`-LegacyManifest` 使用旧交互，不与 `-Path` / `-LimitMiB` 混用。
+原始分卷模式需要本机可用的 [**fzf**](https://github.com/junegunn/fzf)。回车选择、Esc 取消；目录文件列表支持 `←` 返回上限选择，自定义输入留空回车或按 `←` 返回标准上限。执行确认页按 `←` 返回最近一次交互选择，输入全大写 `YES` 才开始拆分。指定 `-LimitMiB` 后没有上限选择层，文件列表用 Esc 取消。空选、取消及选择器失败均不执行业务。缺依赖只提示并停止，不自动安装。`-LegacyManifest` 使用旧交互，不与 `-Path` / `-LimitMiB` 混用。
 
 ## <span id="jobs-toc-heading-4" data-jobs-toc="v2">三、文件依赖与验证 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 

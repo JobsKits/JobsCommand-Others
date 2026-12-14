@@ -23,11 +23,12 @@
   - [【WindowsOS】子卷合并.cmd](#jobs-toc-heading-14)
   - [【WindowsOS】MD5.cmd](#jobs-toc-heading-15)
   - [【WindowsOS】时间戳转换工具.cmd](#jobs-toc-heading-16)
-  - [【WindowsOS】静态网页截全图.cmd](#jobs-toc-heading-17)
-  - [【WindowsOS】打开当前路径终端.cmd](#jobs-toc-heading-18)
-  - [【WindowsOS】文件数统计.cmd](#jobs-toc-heading-19)
-  - [【WindowsOS】JobsKeyboardRecorder.cmd](#jobs-toc-heading-20)
-- [三、平台差异与验证](#jobs-toc-heading-21)
+  - [【WindowsOS】导出Mermaid图.cmd](#jobs-toc-heading-17)
+  - [【WindowsOS】静态网页截全图.cmd](#jobs-toc-heading-18)
+  - [【WindowsOS】打开当前路径终端.cmd](#jobs-toc-heading-19)
+  - [【WindowsOS】文件数统计.cmd](#jobs-toc-heading-20)
+  - [【WindowsOS】JobsKeyboardRecorder.cmd](#jobs-toc-heading-21)
+- [三、平台差异与验证](#jobs-toc-heading-22)
 
 </details>
 <!-- jobs-toc:end -->
@@ -159,37 +160,42 @@ Others@WindowsOS/
 - 输入Unix秒、毫秒或微秒整数，按位数识别，显示当前系统本地时区与UTC毫秒精度日期。
 - [功能说明](<./【WindowsOS】时间戳转换工具.ps1/README.md>)；[PowerShell入口](<./【WindowsOS】时间戳转换工具.ps1/【WindowsOS】时间戳转换工具.ps1>)；只读检查：`& .\【WindowsOS】时间戳转换工具.ps1\【WindowsOS】时间戳转换工具.ps1 -Check`。
 
-### <span id="jobs-toc-heading-17" data-jobs-toc="v2">[【WindowsOS】静态网页截全图.cmd](<./【WindowsOS】静态网页截全图.ps1/【WindowsOS】静态网页截全图.cmd>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-17" data-jobs-toc="v2">[【WindowsOS】导出Mermaid图.cmd](<./【WindowsOS】导出Mermaid图.ps1/【WindowsOS】导出Mermaid图.cmd>)</span><!-- jobs-toc:heading-end -->
+
+- 输入或拖入 Markdown 文件或目录，递归导出其中的 Mermaid 图。输出文件夹可以输入或拖入，回车使用系统桌面。
+- [功能说明](<./【WindowsOS】导出Mermaid图.ps1/README.md>) 和 [PowerShell 入口](<./【WindowsOS】导出Mermaid图.ps1/【WindowsOS】导出Mermaid图.ps1>) 随包提供，无需共享 Common 目录。
+
+### <span id="jobs-toc-heading-18" data-jobs-toc="v2">[【WindowsOS】静态网页截全图.cmd](<./【WindowsOS】静态网页截全图.ps1/【WindowsOS】静态网页截全图.cmd>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 本地HTML完整截图。
 
 - 选择HTML、新PNG及可选CSS选择器。检查[**Node.js**](https://nodejs.org/)/[**npm**](https://www.npmjs.com/)，缺失Puppeteer时经YES在用户数据目录私有安装并下载Chromium；确认后无头浏览器打开本地HTML，生成整页或元素截图，拒绝覆盖。页面脚本可能访问网络。
 - [功能说明](<./【WindowsOS】静态网页截全图.ps1/README.md>)；[PowerShell入口](<./【WindowsOS】静态网页截全图.ps1/【WindowsOS】静态网页截全图.ps1>)；只读检查：`& .\【WindowsOS】静态网页截全图.ps1\【WindowsOS】静态网页截全图.ps1 -Check`。
 
-### <span id="jobs-toc-heading-18" data-jobs-toc="v2">[【WindowsOS】打开当前路径终端.cmd](<./【WindowsOS】打开当前路径终端.ps1/【WindowsOS】打开当前路径终端.cmd>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-19" data-jobs-toc="v2">[【WindowsOS】打开当前路径终端.cmd](<./【WindowsOS】打开当前路径终端.ps1/【WindowsOS】打开当前路径终端.cmd>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 指定目录打开终端。
 
 - 选择真实目录，在该工作目录打开cmd.exe；不拼接可执行Shell文字。
 - [功能说明](<./【WindowsOS】打开当前路径终端.ps1/README.md>)；[PowerShell入口](<./【WindowsOS】打开当前路径终端.ps1/【WindowsOS】打开当前路径终端.ps1>)；只读检查：`& .\【WindowsOS】打开当前路径终端.ps1\【WindowsOS】打开当前路径终端.ps1 -Check`。
 
-### <span id="jobs-toc-heading-19" data-jobs-toc="v2">[【WindowsOS】文件数统计.cmd](<./【WindowsOS】文件数统计.ps1/【WindowsOS】文件数统计.cmd>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-20" data-jobs-toc="v2">[【WindowsOS】文件数统计.cmd](<./【WindowsOS】文件数统计.ps1/【WindowsOS】文件数统计.cmd>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 文件统计。
 
 - 选择目录，递归统计普通文件总数和扩展名分组；跳过Git、依赖、构建目录与链接，不修改业务文件。
 - [功能说明](<./【WindowsOS】文件数统计.ps1/README.md>)；[PowerShell入口](<./【WindowsOS】文件数统计.ps1/【WindowsOS】文件数统计.ps1>)；只读检查：`& .\【WindowsOS】文件数统计.ps1\【WindowsOS】文件数统计.ps1 -Check`。
 
-### <span id="jobs-toc-heading-20" data-jobs-toc="v2">[【WindowsOS】JobsKeyboardRecorder.cmd](<./【WindowsOS】JobsKeyboardRecorder.ps1/【WindowsOS】JobsKeyboardRecorder.cmd>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-21" data-jobs-toc="v2">[【WindowsOS】JobsKeyboardRecorder.cmd](<./【WindowsOS】JobsKeyboardRecorder.ps1/【WindowsOS】JobsKeyboardRecorder.cmd>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 可见键盘记录会话。
 
 - 使用Windows自带[**.NET Framework**](https://learn.microsoft.com/dotnet/framework/)/[**Windows Forms**](https://learn.microsoft.com/dotnet/desktop/winforms/)在当前入口进程中显示始终置顶的记录面板。本人点击开始并再次确认后安装会话键盘钩子，只在内存保存按键名与时间，不转换输入文字或读取剪贴板。停止、锁屏、关闭窗口、关闭启动终端或进程结束后停止监听；不联网、不自启动、无监听子进程。停止后可显式手动保存TSV，关闭不自动保存或重建目录。需要交互桌面和STA（双击CMD已指定）。
 - [功能说明](<./【WindowsOS】JobsKeyboardRecorder.ps1/README.md>)；[PowerShell入口](<./【WindowsOS】JobsKeyboardRecorder.ps1/【WindowsOS】JobsKeyboardRecorder.ps1>)；只读检查：`& .\【WindowsOS】JobsKeyboardRecorder.ps1\【WindowsOS】JobsKeyboardRecorder.ps1 -Check`。
 
-## <span id="jobs-toc-heading-21" data-jobs-toc="v2">三、平台差异与验证 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+## <span id="jobs-toc-heading-22" data-jobs-toc="v2">三、平台差异与验证 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-MacOS原入口22个，Windows提供17个入口。Xcode编译耗时、iOS Fastfile、Gatekeeper损坏修复、POSIX执行权限切换与运行授权共5项只保留MacOS；Windows无法等价运行其Apple工具或权限语义。Homebrew管理对应winget；计划任务对应当前用户Windows任务计划程序，未提供SwiftUI桌面界面；Stirling使用官方容器运行服务，未复刻源码开发服务器。键盘记录器采用可见WinForms会话并只记按键名/时间，与MacOS可见字符文本格式不同；Windows键盘钩子、锁屏停止和实际桌面交互须实机验收。
+MacOS 有 24 个入口，Windows 提供 18 个入口。Xcode编译耗时、iOS Fastfile、Gatekeeper损坏修复、POSIX执行权限切换与运行授权共5项只保留MacOS；Windows无法等价运行其Apple工具或权限语义。Homebrew管理对应winget；计划任务对应当前用户Windows任务计划程序，未提供SwiftUI桌面界面；Stirling使用官方容器运行服务，未复刻源码开发服务器。键盘记录器采用可见WinForms会话并只记按键名/时间，与MacOS可见字符文本格式不同；Windows键盘钩子、锁屏停止和实际桌面交互须实机验收。
 
 [`KeyboardRecorder.cs`](<./【WindowsOS】JobsKeyboardRecorder.ps1/KeyboardRecorder.cs>) 为同进程可见记录窗口，随入口运行编译到内存；[`MockServer.ps1`](<./【WindowsOS】Mock服务.ps1/MockServer.ps1/MockServer.ps1>) 为后台只读JSON服务内部实现，不直接作为用户双击入口。分卷默认采用与 macOS 互通的原始卷格式；旧 Windows `JobsSplit-1` 清单与 gzip 仍由 `-LegacyManifest` 模式承接，不能把压缩载荷直接当作原始卷拼接。
 

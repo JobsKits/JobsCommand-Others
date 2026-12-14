@@ -445,7 +445,7 @@ connect_storage() {
         fi
         return 0
     fi
-    local lookup_result=0
+    local lookup_result=0 result_code=0
     find_matching_share "$(( SECONDS + 5 ))"
     lookup_result=$?
     case "$lookup_result" in
@@ -460,11 +460,14 @@ connect_storage() {
     update_data_link
     ensure_cache_volume
     log_message '共享与缓存卷身份均已核实，工作卷已就绪；尚未代替程序使用验收。' || fail 1 '日志写入失败。'
-    run_bounded 10 /usr/bin/open "$SHARE_ROOT"
-    local result_code=$?
-    if (( result_code != 0 )); then
-        append_command_error
-        fail "$result_code" '工作卷身份验证通过，但无法打开共享文件夹。'
+    # 新连接已由访达打开共享，仅在复用挂载时显式打开目录。
+    if (( lookup_result == 0 )); then
+        run_bounded 10 /usr/bin/open "$SHARE_ROOT"
+        result_code=$?
+        if (( result_code != 0 )); then
+            append_command_error
+            fail "$result_code" '工作卷身份验证通过，但无法打开共享文件夹。'
+        fi
     fi
     log_lan_ipv4
     log_smb_statistics

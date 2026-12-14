@@ -971,6 +971,36 @@ handle_paths() {
   done
   return "$result"
 }
+# 左方向键结束当前编辑，并将返回动作与字符串输入分开。
+jobs_config_back_widget() {
+  config_back=1
+  BUFFER=''
+  # 页切换前清掉已排队的按键，上一页只接受返回后重新按下的键。
+  local pending_key=''
+  while IFS= read -sk 1 -t 0.15 pending_key 2>/dev/null; do
+    :
+  done
+  zle accept-line
+}
+# 仅读取配置页；专用键位不改动用户的默认绑定。
+jobs_read_config_line() {
+  local KEYTIMEOUT=30 sequence=''
+  local prompt="$1" answer='' config_back=0 read_result=0
+  if [[ -t 0 ]]; then
+    zle -N jobs_config_back_widget
+    bindkey -N jobs-config-line emacs
+    for sequence in $'\e[D' $'\eOD' $'\e\e[D' $'\e\eOD' $'\e[1;'{2..8}D; do
+      bindkey -M jobs-config-line "$sequence" jobs_config_back_widget || { read_result=1; break; }
+    done
+    (( read_result != 0 )) || vared -e -M jobs-config-line -m jobs-config-line -p "${prompt//\%/%%}" answer || read_result=$?
+    bindkey -D jobs-config-line
+    (( config_back == 0 )) || return 10
+    (( read_result == 0 )) || return 1
+  else
+    IFS= read -r "answer?$prompt" || return 1
+  fi
+  REPLY="$answer"
+}
 # 只接受本轮菜单返回的操作。
 run_main_business_flow() {
   local selector='' choice='' mode='' input_paths='' result=0
@@ -981,23 +1011,30 @@ run_main_business_flow() {
       error_echo '找不到兼容的 fzf，请通过 brew install fzf 安装后重试。'
       return 1
     }
-  choice="$(printf '%s\n' '取消本轮' '添加执行权限' '删除执行权限' |
-    /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND \
-      "$selector" --no-multi --layout=reverse --header='↑／↓选择，回车确认，←／Esc／Ctrl+C 取消' \
-      --bind='up:up,down:down,left:abort,tab:down,shift-tab:up')" || result=$?
-  case "$result" in
-    0) ;;
-    1|130) return 130 ;;
-    *) error_echo "fzf 执行失败（$result）。"; return "$result" ;;
-  esac
-  case "$choice" in
-    '添加执行权限') mode='+x' ;;
-    '删除执行权限') mode='-x' ;;
-    '取消本轮'|'') return 130 ;;
-    *) error_echo '选择器返回了无效操作。'; return 1 ;;
-  esac
+  while true; do
+    result=0
+    choice="$(printf '%s\n' '取消本轮' '添加执行权限' '删除执行权限' |
+      /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND \
+        "$selector" --no-multi --layout=reverse --header='↑／↓选择，回车确认，←／Esc／Ctrl+C 取消' \
+        --bind='up:up,down:down,left:abort,tab:down,shift-tab:up')" || result=$?
+    case "$result" in
+      0) ;;
+      1|130) return 130 ;;
+      *) error_echo "fzf 执行失败（$result）。"; return "$result" ;;
+    esac
+    case "$choice" in
+      '添加执行权限') mode='+x' ;;
+      '删除执行权限') mode='-x' ;;
+      '取消本轮'|'') return 130 ;;
+      *) error_echo '选择器返回了无效操作。'; return 1 ;;
+    esac
 
-  IFS= read -r "input_paths?$(jobs_prompt_render '请拖入一个或多个文件／目录，然后回车：')" || return 130
+    jobs_read_config_line "$(jobs_prompt_render '请拖入一个或多个文件／目录，然后回车；← 返回权限操作：')" || result=$?
+    (( result == 10 )) && continue
+    (( result == 0 )) || return 130
+    input_paths="$REPLY"
+    break
+  done
   handle_paths "$mode" "$input_paths" || result=$?
   if (( result == 0 )); then
     success_echo "处理完成。日志：$LOG_FILE"

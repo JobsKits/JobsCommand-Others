@@ -1106,19 +1106,34 @@ validate_group() {
 }
 # 用编号映射选择分卷组，显示名中的特殊字符不参与路径解析。
 select_volume_groups() {
-  local -a options
-  local i selection="" row="" rc=0 label=""
+  local -a options return_options=()
+  local i selection="" row="" rc=0 label="" has_parent="$1"
   local hint='回车勾选 / 取消，空格确认，Ctrl+A 全选，Ctrl+D 清空，Esc 取消'
+  if (( has_parent )); then
+    hint+='，← 返回目录输入'
+    return_options=(--expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left)
+  fi
   for (( i=1; i<=${#GROUP_NAMES}; i++ )); do
     label="${GROUP_DIRS[i]} / ${GROUP_NAMES[i]}"
     options+=("$i"$'\t'"${(q)label}")
   done
   selection="$(printf '%s\n' "${options[@]}" | FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE= fzf \
-    --multi --height=80% --layout=reverse --border \
+    --multi --height=80% --layout=reverse --border "${return_options[@]}" \
     --delimiter=$'\t' --with-nth=2.. --prompt='选择分卷组 > ' \
     --header="$hint" --footer="$hint" \
     --bind='enter:toggle,ctrl-a:select-all,ctrl-d:deselect-all' \
     --bind='space:transform:if [ "${FZF_SELECT_COUNT:-0}" -gt 0 ]; then echo accept; else echo abort; fi')" || rc=$?
+  if (( has_parent && (rc == 0 || rc == 1) )) && [[ "${selection%%$'\n'*}" == (left|shift-left|alt-left|ctrl-left|alt-shift-left|ctrl-shift-left|ctrl-alt-left|ctrl-alt-shift-left) ]]; then
+    local queued_key=''
+    # 退页后必须重新按键，避免将离开页排队的回车交给上一页。
+    if [[ -t 0 || -t 2 ]]; then
+      while IFS= read -sk 1 -t 0.15 queued_key 2>/dev/null; do :; done
+    fi
+    return 10
+  fi
+  if (( has_parent )); then
+    [[ "$selection" == *$'\n'* ]] && selection="${selection#*$'\n'}" || selection=""
+  fi
   if (( rc == 130 || rc == 1 )) || [[ -z "$selection" && "$rc" == 0 ]]; then
     message 'ℹ 已取消或空选，没有执行合并。'
     exit 0
@@ -1227,15 +1242,27 @@ merge_selected_groups() {
   message "ℹ 流程结束：成功 $completed 组，失败 $failed 组。日志：$LOG_FILE"
   (( failed == 0 ))
 }
+# 按实际入口编排目录和分卷组，全部选择后才合并。
+choose_and_merge() {
+  local has_parent=0 result=0
+  (( $# == 0 )) && has_parent=1
+  while true; do
+    require_target_directory "$@"
+    find_volume_groups
+    result=0
+    select_volume_groups "$has_parent" || result=$?
+    (( result == 10 )) && continue
+    (( result == 0 )) || return "$result"
+    merge_selected_groups
+    return $?
+  done
+}
 # 编排自述、依赖、目录选择和分组合并。
 main() {
   show_script_intro_and_wait # 先展示用途与影响，等待回车后继续。
   initialize_runtime # 确认后初始化日志和中断处理。
   check_environment # 只检查实际依赖，不安装或修改环境。
-  require_target_directory "$@" # 解析目录参数或拖入路径，默认扫描脚本目录。
-  find_volume_groups # 识别平铺与一级子目录分卷。
-  select_volume_groups # 明确勾选分卷组，空选和取消不执行。
-  merge_selected_groups # 按组校验合并并传播失败状态。
+  choose_and_merge "$@" # 先完成可返回的目录和分组选择，再校验合并。
 }
 
 main "$@"

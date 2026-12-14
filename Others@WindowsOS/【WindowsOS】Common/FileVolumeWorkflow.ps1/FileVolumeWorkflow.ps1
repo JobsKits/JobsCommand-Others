@@ -131,7 +131,7 @@ function Select-JobsVolumeOption {
     if ($LASTEXITCODE -ne 0) { throw 'fzf 不可用，请修复后重试。' }
     $hint = '回车选择；Esc 取消'
     $arguments = @('--no-multi', '--height=60%', '--border', '--delimiter=\t', '--with-nth=2..', ('--prompt=' + $Prompt))
-    if ($CanBack) { $hint += '；← 返回上一层'; $arguments += '--expect=left' }
+    if ($CanBack) { $hint += '；← 返回上一层'; $arguments += '--expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left' }
     $arguments += '--header=' + $hint
     # PowerShell 5.1 原生命令管道默认 ASCII，局部切到 UTF-8 后恢复调用方编码。
     $previousOutputEncoding = $OutputEncoding
@@ -145,7 +145,10 @@ function Select-JobsVolumeOption {
         $OutputEncoding = $previousOutputEncoding
         [Console]::OutputEncoding = $previousConsoleEncoding
     }
-    if ($CanBack -and $result.Count -gt 0 -and $result[0] -ceq 'left') { return [pscustomobject]@{ Action = 'back'; Row = '' } }
+    if ($CanBack -and $result.Count -gt 0 -and $result[0] -cmatch '^(?:left|shift-left|alt-left|ctrl-left|alt-shift-left|ctrl-shift-left|ctrl-alt-left|ctrl-alt-shift-left)$') {
+        if (-not [Console]::IsInputRedirected) { while ([Console]::KeyAvailable) { [void][Console]::ReadKey($true) } }
+        return [pscustomobject]@{ Action = 'back'; Row = '' }
+    }
     if ($code -eq 1 -or $code -eq 130) { return [pscustomobject]@{ Action = 'cancel'; Row = '' } }
     if ($code -ne 0) { throw ('fzf 选择失败：' + $code) }
     $index = 0
@@ -162,6 +165,44 @@ function ConvertTo-JobsVolumeBytes {
     return [long]$bytes
 }
 
+# 读取数字或精确确认词，并让左键直接返回上一配置。
+function Read-JobsVolumeConfiguration {
+    param([string]$Prompt)
+    if ([Console]::IsInputRedirected) {
+        return @{ Action = 'selected'; Value = (Read-JobsText $Prompt) }
+    }
+    Write-JobsEnterChoiceText ($Prompt + '：') -NoNewline -Question
+    $answer = ''
+    while ($true) {
+        $key = [Console]::ReadKey($true)
+        switch ($key.Key) {
+            'LeftArrow' {
+                while ([Console]::KeyAvailable) { [void][Console]::ReadKey($true) }
+                [Console]::WriteLine()
+                return @{ Action = 'back'; Value = '' }
+            }
+            'Escape' { [Console]::WriteLine(); return @{ Action = 'cancel'; Value = '' } }
+            'Enter' { [Console]::WriteLine(); return @{ Action = 'selected'; Value = $answer } }
+            'Backspace' {
+                if ($answer.Length) {
+                    $answer = $answer.Substring(0, $answer.Length - 1)
+                    [Console]::Write("`b `b")
+                }
+            }
+            default {
+                if (($key.Modifiers -band [ConsoleModifiers]::Control) -and $key.Key -in @('D', 'Z')) {
+                    [Console]::WriteLine()
+                    return @{ Action = 'cancel'; Value = '' }
+                }
+                if (-not [char]::IsControl($key.KeyChar)) {
+                    $answer += $key.KeyChar
+                    [Console]::Write($key.KeyChar)
+                }
+            }
+        }
+    }
+}
+
 # 标准上限使用 fzf；自定义输入可返回真实上层。
 function Read-JobsVolumeLimit {
     while ($true) {
@@ -170,8 +211,10 @@ function Read-JobsVolumeLimit {
         $key = ($selected.Row -split "`t", 2)[0]
         if ($key -ne 'custom') { return ConvertTo-JobsVolumeBytes ([decimal]$key) }
         while ($true) {
-            $answer = Read-JobsText '输入正数 MiB，可带小数；直接回车返回上限选择'
-            if ($answer -eq '') { break }
+            $inputValue = Read-JobsVolumeConfiguration '输入正数 MiB，可带小数；回车留空或按 ← 返回上限选择'
+            if ($inputValue.Action -eq 'cancel') { return $null }
+            if ($inputValue.Action -eq 'back' -or $inputValue.Value -eq '') { break }
+            $answer = $inputValue.Value
             $number = [decimal]0
             if ($answer -notmatch '^[0-9]+(?:\.[0-9]+)?$' -or -not [decimal]::TryParse($answer, [Globalization.NumberStyles]::AllowDecimalPoint, [Globalization.CultureInfo]::InvariantCulture, [ref]$number)) {
                 Write-JobsLog '请输入正数，例如 50、100 或 0.5。'; continue
@@ -200,10 +243,12 @@ function Resolve-JobsVolumeInput {
 # 不递归扫描，目录模式逐次明确选择文件；← 可调整上限。
 function Invoke-JobsRawSplitWorkflow {
     param($Target, [Nullable[decimal]]$LimitMiB)
+    $limit = $null
     while ($true) {
-        $limit = $null
-        if ($null -ne $LimitMiB) { $limit = ConvertTo-JobsVolumeBytes $LimitMiB } else { $limit = Read-JobsVolumeLimit }
-        if ($null -eq $limit) { Write-JobsLog '已取消，没有生成分卷。'; return }
+        if ($null -eq $limit) {
+            if ($null -ne $LimitMiB) { $limit = ConvertTo-JobsVolumeBytes $LimitMiB } else { $limit = Read-JobsVolumeLimit }
+            if ($null -eq $limit) { Write-JobsLog '已取消，没有生成分卷。'; return }
+        }
         if (-not $Target.PSIsContainer) {
             $file = $Target
         } else {
@@ -211,14 +256,24 @@ function Invoke-JobsRawSplitWorkflow {
             if ($files.Count -eq 0) { Write-JobsLog '此目录没有超过上限的普通文件。'; return }
             $rows = @(); for ($index = 0; $index -lt $files.Count; $index++) { $rows += "$index`t$($files[$index].Name)（$($files[$index].Length) 字节）" }
             $selection = Select-JobsVolumeOption -Rows $rows -Prompt '待拆文件 > ' -CanBack:($null -eq $LimitMiB)
-            if ($selection.Action -eq 'back') { if ($null -ne $LimitMiB) { return }; continue }
+            if ($selection.Action -eq 'back') { if ($null -ne $LimitMiB) { return }; $limit = $null; continue }
             if ($selection.Action -eq 'cancel') { Write-JobsLog '已取消，没有生成分卷。'; return }
             $key = ($selection.Row -split "`t", 2)[0]
             if ($key -notmatch '^\d+$' -or [int]$key -ge $files.Count) { throw '无效文件选择。' }
             $file = $files[[int]$key]
         }
         Show-JobsSource '文件拆分' $file.FullName ($file.FullName + '.chunks')
-        Confirm-JobsChange ('按上限 ' + $limit + ' 字节拆分；源文件始终保留')
+        $message = '按上限 ' + $limit + ' 字节拆分；源文件始终保留'
+        if ($Target.PSIsContainer -or $null -eq $LimitMiB) {
+            $confirmation = Read-JobsVolumeConfiguration ($message + '；输入全大写 YES（区分大小写）执行，← 返回上一选择，其它输入取消')
+            if ($confirmation.Action -eq 'back') {
+                if (-not $Target.PSIsContainer) { $limit = $null }
+                continue
+            }
+            if ($confirmation.Action -ne 'selected' -or $confirmation.Value -cne 'YES') { throw '用户取消，未执行该变更。' }
+        } else {
+            Confirm-JobsChange $message
+        }
         $destination = Invoke-JobsFileSplit -Path $file.FullName -LimitBytes $limit
         Write-JobsLog ('已验证并发布：' + $destination)
         return
@@ -250,19 +305,24 @@ function Invoke-JobsRawMergeWorkflow {
     $groups = @(Get-JobsRawVolumeGroups $Target.FullName)
     if ($groups.Count -eq 0) { Write-JobsLog '未找到 原文件名@序号of总数 格式的分卷。'; return }
     $rows = @(); for ($index = 0; $index -lt $groups.Count; $index++) { $rows += "$index`t$($groups[$index].Name) — $($groups[$index].Directory)（$($groups[$index].Paths.Count) 卷）" }
-    $selection = Select-JobsVolumeOption -Rows $rows -Prompt '合并分卷组 > '
-    if ($selection.Action -eq 'cancel') { Write-JobsLog '已取消，没有合并。'; return }
-    $key = ($selection.Row -split "`t", 2)[0]
-    if ($key -notmatch '^\d+$' -or [int]$key -ge $groups.Count) { throw '无效分组选择。' }
-    $group = $groups[[int]$key]
-    $null = Get-JobsVolumeGroup -Paths $group.Paths
-    $outputDirectory = $Target.FullName
-    if ($group.Directory -ceq $Target.FullName) { $outputDirectory = [IO.Path]::GetDirectoryName($Target.FullName) }
-    if ([string]::IsNullOrEmpty($outputDirectory)) { $outputDirectory = $Target.FullName }
-    Show-JobsSource '完整分卷合并' $group.Directory (Join-Path $outputDirectory $group.Name)
-    Confirm-JobsChange '只合并所选组，保留全部分卷，拒绝覆盖已有结果'
-    $destination = Invoke-JobsFileMerge -Paths $group.Paths -OutputDirectory $outputDirectory
-    Write-JobsLog ('已验证并发布：' + $destination)
+    while ($true) {
+        $selection = Select-JobsVolumeOption -Rows $rows -Prompt '合并分卷组 > '
+        if ($selection.Action -eq 'cancel') { Write-JobsLog '已取消，没有合并。'; return }
+        $key = ($selection.Row -split "`t", 2)[0]
+        if ($key -notmatch '^\d+$' -or [int]$key -ge $groups.Count) { throw '无效分组选择。' }
+        $group = $groups[[int]$key]
+        $null = Get-JobsVolumeGroup -Paths $group.Paths
+        $outputDirectory = $Target.FullName
+        if ($group.Directory -ceq $Target.FullName) { $outputDirectory = [IO.Path]::GetDirectoryName($Target.FullName) }
+        if ([string]::IsNullOrEmpty($outputDirectory)) { $outputDirectory = $Target.FullName }
+        Show-JobsSource '完整分卷合并' $group.Directory (Join-Path $outputDirectory $group.Name)
+        $confirmation = Read-JobsVolumeConfiguration '只合并所选组，保留全部分卷，拒绝覆盖已有结果；输入全大写 YES（区分大小写）执行，← 返回分卷组选择，其它输入取消'
+        if ($confirmation.Action -eq 'back') { continue }
+        if ($confirmation.Action -ne 'selected' -or $confirmation.Value -cne 'YES') { throw '用户取消，未执行该变更。' }
+        $destination = Invoke-JobsFileMerge -Paths $group.Paths -OutputDirectory $outputDirectory
+        Write-JobsLog ('已验证并发布：' + $destination)
+        return
+    }
 }
 
 # 公开入口先展示自述，-Check 只读，传统清单模式仍使用原实现。

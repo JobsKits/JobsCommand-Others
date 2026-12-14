@@ -24,6 +24,8 @@
 
 ## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、运行与边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
+[🧜 导出 Mermaid 图](<./【MacOS】导出Mermaid图.command/README.md>) 支持拖入 Markdown 文件或目录，导出 SVG、高清 PNG 和单页 PDF。输出文件夹默认系统桌面，可输入或拖入其他文件夹。
+
 双击各包内 `.command`，`.sh`可在包内使用 `zsh ./脚本名.sh`。运行前阅读同目录README；原有数据备份、确认、日志与权限规则继续适用。分类链接仍指向同一MacOS树内主实现。Windows用户使用[WindowsOS说明](../Others@WindowsOS/README.md)，Apple模拟器、Xcode及macOS系统权限工具只在此目录。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

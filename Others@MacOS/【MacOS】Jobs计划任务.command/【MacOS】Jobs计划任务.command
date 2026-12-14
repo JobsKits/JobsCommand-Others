@@ -1271,7 +1271,7 @@ jobs_fzf_probe() {
   jobs_fzf_bounded_probe /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND "$candidate" --version >/dev/null 2>&1 || return 1
   output="$(print -r -- "P"$'\t'"$probe" | jobs_fzf_bounded_probe /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND \
     "$candidate" --filter="$probe" --delimiter=$'\t' --with-nth=2.. --no-multi --sync --print-query --layout=reverse --height=60% --border \
-      --bind='up:up,down:down,tab:down,shift-tab:up' --expect=left --header='↑/↓ 选择；回车确认；← 返回上一层；Esc / Ctrl+C 取消')" || result=$?
+      --bind='up:up,down:down,tab:down,shift-tab:up' --expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left --header='↑/↓ 选择；回车确认；← 返回上一层；Esc / Ctrl+C 取消')" || result=$?
   (( result == 0 )) && [[ "${output##*$'\n'}" == P$'\t'"$probe" ]]
 }
 # 从当前进程和常见安装位置复用真正健康的 fzf，不重复安装。
@@ -1360,14 +1360,19 @@ jobs_fzf_pick() {
   done
   selected="$(print -rl -- "${menu[@]}" | /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND \
     "$JOBS_FZF_BIN" --no-multi --sync --print-query --query="$JOBS_FZF_QUERY" --layout=reverse --height=60% --border --delimiter=$'\t' --with-nth=2.. --prompt="$title > " \
-      --bind='up:up,down:down,tab:down,shift-tab:up' --expect=left --header="$header")" || result=$?
+      --bind='up:up,down:down,tab:down,shift-tab:up' --expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left --header="$header")" || result=$?
   if [[ "$selected" == *$'\n'* ]]; then
     JOBS_FZF_QUERY="${selected%%$'\n'*}"
     selected="${selected#*$'\n'}"
     key="${selected%%$'\n'*}"
     record="${selected#*$'\n'}"
   fi
-  if [[ "$key" == left ]]; then
+  if [[ "$key" == (left|shift-left|alt-left|ctrl-left|alt-shift-left|ctrl-shift-left|ctrl-alt-left|ctrl-alt-shift-left) ]]; then
+    local queued_key=''
+    # 退页后必须重新按键，避免将离开页排队的回车交给上一页。
+    if [[ -t 0 || -t 2 ]]; then
+      while IFS= read -sk 1 -t 0.15 queued_key 2>/dev/null; do :; done
+    fi
     [[ "$level" == root ]] && return 130 || return 20
   fi
   (( result == 0 )) || { (( result == 1 || result == 130 )) && return 130; return "$result"; }
@@ -1503,14 +1508,68 @@ diagnose_app() {
   info_echo "当前已生成 $count 个任务 LaunchAgent。"
   plutil -lint "$SCRIPT_DIR/Resources/Info.plist" 2>&1 | jobs_prompt_tee "$LOG_FILE"
 }
-# 卸载 App 和任务注册，并按选择保留或删除数据。
-uninstall_app() {
-  warn_echo "将退出 App、注销全部 Jobs 计划任务并删除已安装 App。"
-  read -r "?$(jobs_prompt_render "危险操作必须输入 YES 后回车；其它输入一律取消：")" answer
-  if [[ "$answer" != "YES" ]]; then
-    info_echo "已取消卸载。"
-    return 0
+# 左方向键结束当前编辑，并将返回动作与字符串输入分开。
+jobs_config_back_widget() {
+  config_back=1
+  BUFFER=''
+  # 页切换前清掉已排队的按键，上一页只接受返回后重新按下的键。
+  local pending_key=''
+  while IFS= read -sk 1 -t 0.15 pending_key 2>/dev/null; do
+    :
+  done
+  zle accept-line
+}
+# 仅读取配置页；专用键位不改动用户的默认绑定。
+jobs_read_config_line() {
+  local KEYTIMEOUT=30 sequence=''
+  local prompt="$1" answer='' config_back=0 read_result=0
+  if [[ -t 0 ]]; then
+    zle -N jobs_config_back_widget
+    bindkey -N jobs-config-line emacs
+    for sequence in $'\e[D' $'\eOD' $'\e\e[D' $'\e\eOD' $'\e[1;'{2..8}D; do
+      bindkey -M jobs-config-line "$sequence" jobs_config_back_widget || { read_result=1; break; }
+    done
+    (( read_result != 0 )) || vared -e -M jobs-config-line -m jobs-config-line -p "${prompt//\%/%%}" answer || read_result=$?
+    bindkey -D jobs-config-line
+    (( config_back == 0 )) || return 10
+    (( read_result == 0 )) || return 1
+  else
+    IFS= read -r "answer?$prompt" || return 1
   fi
+  REPLY="$answer"
+}
+# 在触发任何卸载动作前完成卸载及可选的数据删除确认。
+uninstall_app() {
+  local has_parent="$1" answer="" delete_answer="" read_result=0
+  local prompt='危险操作必须输入全大写 YES 后回车；其它输入一律取消'
+  (( has_parent == 0 )) || prompt+='；← 返回管理菜单'
+  while true; do
+    warn_echo "将退出 App、注销全部 Jobs 计划任务并删除已安装 App。"
+    read_result=0
+    if (( has_parent )); then
+      jobs_read_config_line "$(jobs_prompt_render "${prompt}：")" || read_result=$?
+      answer="$REPLY"
+      (( read_result != 10 )) || return 10
+    else
+      IFS= read -r "answer?$(jobs_prompt_render "${prompt}：")" || read_result=$?
+    fi
+    if (( read_result != 0 )) || [[ "$answer" != YES ]]; then
+      info_echo "已取消卸载。"
+      return 0
+    fi
+    read_result=0
+    jobs_read_config_line "$(jobs_prompt_render '是否同时删除任务数据和日志？输入全大写 DELETE 后回车才删除；空回车保留；← 返回卸载确认：')" || read_result=$?
+    if (( read_result == 10 )); then
+      continue
+    fi
+    if (( read_result != 0 )); then
+      info_echo "已取消卸载。"
+      return 0
+    fi
+    delete_answer="$REPLY"
+    break
+  done
+
   /usr/bin/pkill -x JobsScheduler >/dev/null 2>&1 || true
   local plist=""
   for plist in "$HOME/Library/LaunchAgents"/com.jobs.scheduler.task.*.plist; do
@@ -1519,8 +1578,7 @@ uninstall_app() {
     rm -f "$plist"
   done
   rm -rf "$APP_PATH"
-  read -r "?$(jobs_prompt_render "是否同时删除任务数据和日志？必须输入 DELETE 后回车才会删除：")" delete_answer
-  if [[ "$delete_answer" == "DELETE" ]]; then
+  if [[ "$delete_answer" == DELETE ]]; then
     rm -rf "$DATA_DIR"
     warn_echo "任务数据和日志已删除。"
   else
@@ -1567,24 +1625,33 @@ show_menu_and_run() {
       *) error_echo '支持 --install / --start / --upgrade / --check / --uninstall；无参数显示默认取消的键盘菜单。'; return 2 ;;
     esac
   else
-    choice="$(jobs_fzf_choose 'Jobs计划任务管理（默认取消）' root \
-      "安装并启动：$APP_PATH" '启动已安装 App' '重新编译升级（保留任务数据）' '只读环境诊断' '卸载（另需精确确认）')" || result=$?
-    (( result == 0 )) || return "$result"
-    case "$choice" in
-      '安装并启动：'*) choice=install ;;
-      '启动已安装 App') choice=start ;;
-      '重新编译升级（保留任务数据）') choice=upgrade ;;
-      '只读环境诊断') choice=check ;;
-      '卸载（另需精确确认）') choice=uninstall ;;
-      *) return 2 ;;
-    esac
+    while true; do
+      choice="$(jobs_fzf_choose 'Jobs计划任务管理（默认取消）' root \
+        "安装并启动：$APP_PATH" '启动已安装 App' '重新编译升级（保留任务数据）' '只读环境诊断' '卸载（另需精确确认）')" || result=$?
+      (( result == 0 )) || return "$result"
+      case "$choice" in
+        '安装并启动：'*) choice=install ;;
+        '启动已安装 App') choice=start ;;
+        '重新编译升级（保留任务数据）') choice=upgrade ;;
+        '只读环境诊断') choice=check ;;
+        '卸载（另需精确确认）') choice=uninstall ;;
+        *) return 2 ;;
+      esac
+      if [[ "$choice" == uninstall ]]; then
+        result=0
+        uninstall_app 1 || result=$?
+        (( result == 10 )) && continue
+        return "$result"
+      fi
+      break
+    done
   fi
   case "$choice" in
     install) ensure_scheduler_build_environment && check_environment && build_and_install_app && open_installed_app ;;
     start) open_installed_app ;;
     upgrade) ensure_scheduler_build_environment && check_environment && upgrade_app ;;
     check) diagnose_app ;;
-    uninstall) uninstall_app ;;
+    uninstall) uninstall_app 0 ;;
   esac
 }
 # 编排脚本说明、环境检查和 App 管理流程。

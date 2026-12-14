@@ -233,14 +233,9 @@ pmset -g sched
 5. 卸载
 ```
 
-卸载必须输入 `YES`。脚本会：
+在卸载确认页输入全大写 `YES`，或按 `←` 返回管理菜单。确认后先选择是否同时删除数据和日志。回车保留，精确输入全大写 `DELETE` 才删除，`←` 回到卸载确认。通过 `--uninstall` 直接进入时，卸载确认是首个配置页。
 
-- 退出菜单栏 App；
-- 注销并删除本软件生成的任务 LaunchAgent；
-- 删除已安装 App；
-- 再次询问是否删除任务数据和日志。
-
-只有继续输入 `DELETE`，数据和日志才会被彻底删除。
+全部选择完成后退出菜单栏 App，注销并删除本软件生成的任务 LaunchAgent，删除已安装 App，并按选择处理数据和日志。
 
 ## <span id="jobs-toc-heading-20" data-jobs-toc="v2">十、已知边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
