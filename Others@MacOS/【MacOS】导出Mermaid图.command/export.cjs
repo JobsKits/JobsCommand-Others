@@ -339,11 +339,33 @@ const packages = {
 };
 const systemTool = name => windows ? path.join(process.env.SystemRoot, 'System32', name + '.exe') : '/usr/bin/' + name;
 
-async function download(urls, destination, expected) {
+// 仅在缓存缺失时判断公网出口。所有备选都必须匹配同一 SHA512。
+let mainland;
+function mainlandExit() {
+    if (mainland !== undefined) return mainland;
+    let region = process.env.JOBS_DOWNLOAD_REGION;
+    if (!region) {
+        const result = spawnSync(systemTool('curl'), [
+            '-q', '-fsS', '--proto', '=https', '--connect-timeout', '2', '--max-time', '3',
+            '--max-filesize', '4096', 'https://www.cloudflare.com/cdn-cgi/trace'
+        ], { encoding: 'utf8', windowsHide: true });
+        if (result.signal || result.status === 130) throw cancel;
+        const codes = result.status === 0 ? result.stdout.match(/^loc=.*$/gm) : null;
+        if (codes?.length === 1 && /^loc=[A-Z]{2}$/.test(codes[0])) region = codes[0].slice(4);
+    }
+    mainland = region?.toUpperCase() === 'CN';
+    return mainland;
+}
+
+async function download(urls, mirror, destination, expected) {
+    if (mainlandExit()) urls = [mirror, ...urls];
     for (let attempt = 0; ; attempt++) {
+        console.error('下载源 · ' + new URL(urls[attempt % urls.length]).hostname);
         const result = spawnSync(systemTool('curl'), [
             '--disable', '--fail', '--silent', '--show-error', '--location', '--proto', '=https',
-            '--connect-timeout', '15', '--speed-limit', '1024', '--speed-time', '45',
+            '--proto-redir', '=https', '--connect-timeout', '15',
+            ...(attempt >= urls.length ? ['--http1.1'] : []),
+            '--speed-limit', attempt < urls.length ? '32768' : '1024', '--speed-time', '20',
             '--output', destination, '--write-out', '%{http_code}', urls[attempt % urls.length]
         ], { encoding: 'utf8', windowsHide: true });
         if (!result.status && !result.error && !result.signal) {
@@ -379,10 +401,12 @@ async function component(name) {
             fs.mkdirSync(path.dirname(path.join(root, entry)), { recursive: true });
             const target = name + '@' + version + '/' + entry;
             await download(['https://cdn.jsdelivr.net/npm/' + target, 'https://unpkg.com/' + target],
+                'https://registry.npmmirror.com/' + name + '/' + version + '/files/' + entry,
                 path.join(root, entry), hash);
         } else {
             const archive = path.join(staging, id + '.tgz');
-            await download(['https://registry.npmjs.org/' + name + '/-/' + id + '.tgz'], archive, hash);
+            await download(['https://registry.npmjs.org/' + name + '/-/' + id + '.tgz'],
+                'https://registry.npmmirror.com/' + name + '/-/' + id + '.tgz', archive, hash);
             const result = spawnSync(systemTool('tar'), ['-xf', archive, '-C', staging],
                 { encoding: 'utf8', windowsHide: true });
             if (result.status !== 0 || !fs.existsSync(path.join(root, entry))) {
@@ -503,11 +527,11 @@ async function outputData(page, diagram, format, options) {
     return page.pdf({ preferCSSPageSize: true, printBackground: true });
 }
 
-function save(folder, stem, format, data) {
+function createUnique(folder, stem, extension, create) {
     for (let i = 1; ; i++) {
-        const destination = path.join(folder, stem + (i === 1 ? '' : '-' + i) + '.' + format);
+        const destination = path.join(folder, stem + (i === 1 ? '' : '-' + i) + extension);
         try {
-            fs.writeFileSync(destination, data, { flag: 'wx' });
+            create(destination);
             return destination;
         } catch (error) {
             if (error.code !== 'EEXIST') throw error;
@@ -515,11 +539,53 @@ function save(folder, stem, format, data) {
     }
 }
 
+function save(folder, stem, format, data) {
+    return createUnique(folder, stem, '.' + format, file => fs.writeFileSync(file, data, { flag: 'wx' }));
+}
+
+function exportFiles(output, planned) {
+    let folder = planned === 1 ? output : undefined;
+    let first;
+    let count = 0;
+    const show = file => console.log(styled(32, '已导出 ' + clean(file)));
+    return {
+        write(stem, format, data) {
+            // 首份图渲染成功后才创建本批专用目录，不合并先前导出的文件。
+            folder ??= createUnique(output, 'Mermaid 导出', '', dir => fs.mkdirSync(dir));
+            const file = save(folder, stem, format, data);
+            count++;
+            if (count === 1) {
+                first = file;
+                return;
+            }
+            if (count === 2) show(first);
+            show(file);
+        },
+        finish() {
+            if (folder && folder !== output && count < 2) {
+                // 部分失败只剩一份时，独占写入上级目录，成功后才移除原件。
+                if (count === 1) {
+                    const { name, ext } = path.parse(first);
+                    const file = createUnique(output, name, ext, target =>
+                        fs.copyFileSync(first, target, fs.constants.COPYFILE_EXCL));
+                    fs.unlinkSync(first);
+                    first = file;
+                }
+                fs.rmdirSync(folder);
+            }
+            if (count === 1) show(first);
+            if (count > 1) console.log(styled(32, '输出文件夹  ' + clean(folder)));
+            return count;
+        }
+    };
+}
+
 async function run(options) {
     const batch = await configure(options);
     const formats = options.format === 'all' ? ['svg', 'png', 'pdf'] : [options.format];
     const { browser, mermaid } = await engine();
-    let success = 0;
+    const files = exportFiles(options.output, batch.charts.length * formats.length);
+    let success;
     let errors = batch.errors.length;
     try {
         const context = await browser.newContext({
@@ -544,9 +610,7 @@ async function run(options) {
                 for (const format of formats) {
                     try {
                         const data = await outputData(page, diagram, format, options);
-                        const file = save(options.output, chart.stem, format, data);
-                        console.log(styled(32, '已导出 ' + clean(file)));
-                        success++;
+                        files.write(chart.stem, format, data);
                     } catch (error) {
                         console.error(clean(chart.location + ' · ' + format + ' · ' + error.message));
                         errors++;
@@ -563,7 +627,11 @@ async function run(options) {
         }
         await context.close();
     } finally {
-        await browser.close();
+        try {
+            success = files.finish();
+        } finally {
+            await browser.close();
+        }
     }
     const result = '已导出 ' + success + ' 个文件，' + errors + ' 项异常。';
     if (errors) throw Error(result);

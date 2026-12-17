@@ -91,7 +91,11 @@ initialize_runtime() {
 # 同步输出状态与纯文本日志，不记录认证信息。
 log_message() {
     local message="$1" green_suffix="${2:-}"
-    if [[ -n "$green_suffix" ]] && supports_color; then
+    if supports_color && [[ "$message" =~ '退出码：(-?[0-9]+)' ]]; then
+        local number="$match[1]" shade=$'\033[1;31m'
+        [[ "$number" != 0 ]] || shade=$'\033[1;32m'
+        printf '%s%s\n' "${message/退出码：$number/退出码：$shade$number$'\033[0m'}" "$green_suffix" || return 1
+    elif [[ -n "$green_suffix" ]] && supports_color; then
         printf '%s\033[32m%s\033[0m\n' "$message" "$green_suffix" || return 1
     elif supports_color && [[ "$message" == *"$SERVER_URL"* ]]; then
         printf '%s\033[32;4m%s\033[0m%s\n' "${message%%"$SERVER_URL"*}" "$SERVER_URL" "${message#*"$SERVER_URL"}" || return 1
@@ -108,7 +112,11 @@ fail() {
     if [[ -n "$LOG_FILE" ]]; then
         log_message "错误：$*；退出码：$result_code；日志：$LOG_FILE" || true
     else
-        printf '错误：%s；退出码：%s\n' "$*" "$result_code" >&2
+        if supports_color >&2; then
+            printf '错误：%s；退出码：\033[1;31m%s\033[0m\n' "$*" "$result_code" >&2
+        else
+            printf '错误：%s；退出码：%s\n' "$*" "$result_code" >&2
+        fi
     fi
     exit "$result_code"
 }

@@ -260,7 +260,8 @@ function Show-ExporterIntro {
     Write-Host "${red}【WindowsOS】导出 Mermaid 图${reset}"
     Write-Host "${blue}1、从 Markdown 完整导出 SVG、PNG 或 PDF，在本机渲染，源文件保持不变。${reset}"
     Write-Host "${blue}2、选中文档直接使用，也可输入或拖入文件或目录。来源留空或路径无效会重问。输出目录回车默认桌面。${reset}"
-    Write-Host "${blue}3、首次缺少 Node.js、fzf 或渲染依赖时联网下载到个人缓存。启动日志在系统临时目录。${reset}"
+    Write-Host "${blue}3、单个文件直接保存，多个文件放入新建的「Mermaid 导出」文件夹，重名自动编号。${reset}"
+    Write-Host "${blue}4、首次缺少 Node.js、fzf 或渲染依赖时联网下载到个人缓存。启动日志在系统临时目录。${reset}"
 }
 
 function Get-ExporterOptions([string[]]$Values) {
@@ -298,6 +299,14 @@ function Get-ExporterOptions([string[]]$Values) {
 
 function Write-ExporterStatus([string]$Text, [string]$Url) {
     $shown = $Text
+    if ($red) {
+        $shown = [regex]::Replace($Text, '(退出码\s*)([+-]?[0-9]+)', {
+            param($match)
+            $code = $match.Groups[2].Value
+            $style = if ($code -match '^[+-]?0+$') { [string][char]27 + '[1;32m' } else { $red }
+            return $match.Groups[1].Value + $style + $code + $reset
+        })
+    }
     if ($Url) { $shown += " $link$Url$reset" }
     Write-Host $shown
     if ($logFile) {
@@ -315,18 +324,90 @@ function Test-ExporterTool([string]$Name, [string]$File) {
     } catch { return $false }
 }
 
+# 仅保留出口地区，不输出公网 IP。沿用当前进程已有代理。
+function Get-JobsPublicRegion([string]$Curl) {
+    if ($env:JOBS_DOWNLOAD_REGION) {
+        $requested = $env:JOBS_DOWNLOAD_REGION.ToUpperInvariant()
+        if ($requested -in @('CN','OVERSEAS')) { return $requested }
+        return 'unknown'
+    }
+    if (!$Curl) { return 'unknown' }
+    try {
+        $lines = @(& $Curl -q -sf --proto '=https' --connect-timeout 2 --max-time 3 --max-filesize 4096 'https://www.cloudflare.com/cdn-cgi/trace' 2>$null | Where-Object { $_ -clike 'loc=*' })
+        if ($LASTEXITCODE -eq 0 -and $lines.Count -eq 1 -and $lines[0] -cmatch '^loc=([A-Z]{2})$' -and $Matches[1] -cne 'XX') { return $Matches[1] }
+    } catch [Management.Automation.PipelineStoppedException] { throw }
+      catch [OperationCanceledException] { throw }
+      catch {}
+    return 'unknown'
+}
+
+# 仅明确大陆可自动使用大陆镜像。镜像持续低速时按实际传输速率选路。
+function Get-JobsPublicOrder([string]$Region, [string]$Official, [string]$Mirror, [long]$DirectRate, [long]$MirrorRate) {
+    if ($Region -cne 'CN' -or $MirrorRate -le 0) { return $Official }
+    if ($MirrorRate -ge 131072 -or $MirrorRate -gt $DirectRate) { return $Mirror, $Official }
+    return $Official, $Mirror
+}
+
+# 上轮下载失败后，不能把旧出口选出的大陆地址带到新网络。
+function Test-JobsMainlandRetry {
+    if (![Environment]::SystemDirectory) { return $false }
+    $curl = Join-Path ([Environment]::SystemDirectory) 'curl.exe'
+    return [IO.File]::Exists($curl) -and (Get-JobsPublicRegion $curl) -ceq 'CN'
+}
+
+# 只认可目标文件开头 64 KiB 的 HTTPS 206 响应。拒绝登录页、HTML 拦截、忽略 Range 的大文件。
+function Measure-JobsArchiveRate([string]$Curl, [string]$Url) {
+    $file = [IO.Path]::GetTempFileName()
+    try {
+        $stats = & $Curl -q -sfL --proto '=https' --proto-redir '=https' --connect-timeout 2 --max-time 4 --range 0-65535 --max-filesize 65536 --output $file --write-out '%{http_code} %{speed_download}' $Url 2>$null
+        if ($LASTEXITCODE -ne 0 -or $stats -notmatch '^206 ([0-9]+)(?:\.[0-9]+)?$') { return 0 }
+        $rate = [long]$Matches[1]
+        $body = [IO.File]::ReadAllBytes($file)
+        if ($body.Length -ne 65536) { return 0 }
+        if ($Url.EndsWith('.exe')) {
+            if ($body[0] -ne 77 -or $body[1] -ne 90) { return 0 }
+        } elseif ([BitConverter]::ToUInt32($body,0) -ne 0x04034b50) { return 0 }
+        return $rate
+    } catch [Management.Automation.PipelineStoppedException] { throw }
+      catch [OperationCanceledException] { throw }
+      catch { return 0 }
+    finally { [IO.File]::Delete($file) }
+}
+
+# 只重排已锁定版本和摘要的公开归档。私有地址、非标准参数和其他发布站保持原样。
+function Get-JobsArchiveRoutes([string]$Url, [string]$Sha256) {
+    if ($Sha256 -notmatch '^[A-Fa-f0-9]{64}$') { return $Url }
+    if ($Url -cmatch '^https://go\.dev/dl/(go[0-9]+\.[0-9]+\.[0-9]+\.windows-(?:amd64|arm64)\.zip)$') {
+        $other = 'https://mirrors.aliyun.com/golang/' + $Matches[1]
+    } elseif ($Url -cmatch '^https://nodejs\.org/dist/(v[0-9]+\.[0-9]+\.[0-9]+/(?:win-(?:x64|arm64)/node\.exe|node-v[0-9]+\.[0-9]+\.[0-9]+-win-(?:x64|arm64)\.zip))$') {
+        $other = 'https://cdn.npmmirror.com/binaries/node/' + $Matches[1]
+    } else { return $Url }
+    if (![Environment]::SystemDirectory) { return $Url }
+    $curl = Join-Path ([Environment]::SystemDirectory) 'curl.exe'
+    if (![IO.File]::Exists($curl)) { return $Url }
+    $region = Get-JobsPublicRegion $curl
+    $directRate = Measure-JobsArchiveRate $curl $Url
+    if ($region -cne 'CN') { return $Url }
+    $mirrorRate = Measure-JobsArchiveRate $curl $other
+    if (!$mirrorRate) { return $Url }
+    return Get-JobsPublicOrder $region $Url $other $directRate $mirrorRate
+}
+
 # 网络中断只重试本次依赖下载，摘要不匹配或本地写入失败时停止。
 function Receive-ExporterTool([string]$Url, [string]$File, [string]$Hash) {
     $curl = Join-Path ([Environment]::SystemDirectory) 'curl.exe'
     if (![IO.File]::Exists($curl)) { throw '未找到系统 curl.exe，请检查 Windows 系统组件。' }
-    $alternate = if ($Url.StartsWith('https://nodejs.org/dist/')) {
-        $Url.Replace('https://nodejs.org/dist/', 'https://npmmirror.com/mirrors/node/')
-    }
+    $original = $Url
+    $routes = @(Get-JobsArchiveRoutes $original $Hash)
     $delay = 2
+    $attempt = 0
     while ($true) {
+        if ($attempt -gt 0 -and $routes.Count -gt 1 -and !(Test-JobsMainlandRetry)) { $routes = @($original) }
+        $Url = $routes[$attempt % $routes.Count]
+        $floor = if ($attempt + 1 -lt $routes.Count) { 131072 } else { 1 }
         Write-ExporterStatus "下载到 $File" $Url
         $http = & $curl -q -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 15 `
-            --speed-limit 1 --speed-time 45 --write-out '%{http_code}' --output $File $Url
+            --speed-limit $floor --speed-time 20 --write-out '%{http_code}' --output $File $Url
         $result = $LASTEXITCODE
         if ($result -eq 0) {
             if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash -ne $Hash) {
@@ -335,13 +416,13 @@ function Receive-ExporterTool([string]$Url, [string]$File, [string]$Hash) {
             return
         }
         if ($result -notin 5,6,7,16,18,28,35,52,55,56,92 -and
-            !($result -eq 22 -and $http -match '^(408|429|5[0-9]{2})$')) {
+            !($result -eq 22 -and ($http -match '^(408|429|5[0-9]{2})$' -or ($attempt + 1 -lt $routes.Count -and $http -in @('403','404'))))) {
             throw "下载失败，curl $result，HTTP $http"
         }
         Write-ExporterStatus "网络传输中断，$delay 秒后重试，Ctrl+C 可停止。"
         Start-Sleep -Seconds $delay
         $delay = [Math]::Min(30, $delay * 2)
-        if ($alternate) { $Url, $alternate = $alternate, $Url }
+        $attempt++
     }
 }
 

@@ -1,5 +1,7 @@
 # `JobsCommand@Others`
 
+![Collection Utilities](https://img.shields.io/badge/collection-Utilities-0369a1)
+
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
 <!-- jobs-toc:start -->
@@ -272,10 +274,10 @@ Others@MacOS/
 
 ### <span id="jobs-toc-heading-25" data-jobs-toc="v2">[【MacOS】导出Mermaid图.command](<./Others@MacOS/【MacOS】导出Mermaid图.command/【MacOS】导出Mermaid图.command>)</span><!-- jobs-toc:heading-end -->
 
-直接从 Markdown 导出完整的 Mermaid 图，适合较长的流程图和时序图。
+直接从 Markdown 导出完整的 Mermaid 图，适合较长的流程图和时序图。两端启动器都用 Node.js 运行同目录的 `export.cjs`，由它校验路径、提取图表代码并调用本机浏览器渲染。复制工具时请保留整个目录。
 
-- 输入或拖入 Markdown 文件或目录，递归读取文件中的各张图。
-- 输入或拖入输出文件夹，回车使用系统桌面。选择格式、倍率和主题后确认导出。
+- 输入或拖入 Markdown 文件或目录，递归读取文件中的各张图。来源留空、路径无效或整批未找到图时会重新询问，按 Ctrl+C 可停止。
+- 输入或拖入输出文件夹，回车使用系统桌面。选择格式、倍率和主题后确认导出。单个文件直接保存，多个文件放入同一个新建的 `Mermaid 导出` 子文件夹，重名自动编号。
 - 在仓库根目录运行 `node --test Tests/MermaidExporter.test.cjs` 验证双端输入、递归和重名保护。设置环境变量 `JOBS_MERMAID_RENDER_TEST=1` 可同时验证真实渲染，需要本地浏览器和渲染依赖，首次会按需下载。
 - 两端均提供独立工具包，详情见 [MacOS 操作说明](<./Others@MacOS/【MacOS】导出Mermaid图.command/README.md>) 和 [WindowsOS 操作说明](<./Others@WindowsOS/【WindowsOS】导出Mermaid图.ps1/README.md>)。
 

@@ -144,22 +144,76 @@ test('保留已有同名输出和源文档', t => {
     assert.equal(fs.readFileSync(current, 'utf8'), 'new');
 });
 
-test('真实渲染长图、透明 PNG 和单页 PDF，单张坏图不阻断后续', {
-    skip: process.env.JOBS_MERMAID_RENDER_TEST !== '1'
-}, t => {
+const renderOptions = { skip: process.env.JOBS_MERMAID_RENDER_TEST !== '1' };
+const invalid = '~~~mermaid\nbad syntax\n~~~';
+
+function render(script, root, ...args) {
+    return spawnSync(process.execPath, [script, '--yes', ...args], {
+        cwd: root, encoding: 'utf8', timeout: 120000,
+        env: { ...process.env, JOBS_MERMAID_DESKTOP: path.join(root, '桌面') }
+    });
+}
+
+test('单文件直接保存，部分失败只剩一个时保留旧文件，全部失败不留空分组', renderOptions, t => {
+    const root = fixture(t);
+    const output = path.join(root, '桌面');
+    const source = path.join(root, '流程.md');
+    fs.writeFileSync(source, valid);
+    const single = render(mac, root, source);
+    assert.equal(single.status, 0, single.stderr);
+    assert.deepEqual(fs.readdirSync(output), ['流程-01.svg']);
+    const original = fs.readFileSync(path.join(output, '流程-01.svg'));
+
+    fs.writeFileSync(source, valid + '\n' + invalid);
+    const partial = render(win, root, source);
+    assert.equal(partial.status, 1, partial.stderr);
+    assert.match(partial.stderr, /流程.md:5/);
+    assert.deepEqual(fs.readdirSync(output).sort(), ['流程-01-2.svg', '流程-01.svg']);
+    assert.deepEqual(fs.readFileSync(path.join(output, '流程-01.svg')), original);
+
+    fs.writeFileSync(source, invalid + '\n' + invalid);
+    const failed = render(mac, root, source);
+    assert.equal(failed.status, 1, failed.stderr);
+    assert.match(failed.stderr, /已导出 0 个文件/);
+    assert.deepEqual(fs.readdirSync(output).sort(), ['流程-01-2.svg', '流程-01.svg']);
+});
+
+test('多图单格式和单图多格式按次分组，同名文件和文件夹均保留', renderOptions, t => {
+    const root = fixture(t);
+    const output = path.join(root, '指定 目录');
+    const source = path.join(root, '流程.md');
+    fs.writeFileSync(source, valid + '\n' + valid);
+    const multiple = render(win, root, '--output', output, source);
+    assert.equal(multiple.status, 0, multiple.stderr);
+    assert.deepEqual(fs.readdirSync(output), ['Mermaid 导出']);
+    const folder = path.join(output, 'Mermaid 导出');
+    assert.deepEqual(fs.readdirSync(folder).sort(), ['流程-01.svg', '流程-02.svg']);
+
+    const existing = path.join(output, 'Mermaid 导出-2');
+    fs.writeFileSync(existing, '原文件');
+    fs.writeFileSync(source, valid);
+    const all = render(mac, root, '--output', output, '--format', 'all', source);
+    assert.equal(all.status, 0, all.stderr);
+    assert.deepEqual(fs.readdirSync(output).sort(), ['Mermaid 导出', 'Mermaid 导出-2', 'Mermaid 导出-3']);
+    assert.deepEqual(fs.readdirSync(folder).sort(), ['流程-01.svg', '流程-02.svg']);
+    assert.equal(fs.readFileSync(existing, 'utf8'), '原文件');
+    assert.deepEqual(fs.readdirSync(path.join(output, 'Mermaid 导出-3')).sort(),
+        ['流程-01.pdf', '流程-01.png', '流程-01.svg']);
+});
+
+test('真实渲染长图、透明 PNG 和单页 PDF，单张坏图不阻断后续', renderOptions, t => {
     const root = fixture(t);
     const source = path.join(root, '长图.md');
     const output = path.join(root, '桌面');
     const lines = Array.from({length: 121}, (_, i) => 'n' + i + '[步骤 ' + i + '] --> n' + (i + 1));
-    const text = '~~~mermaid\nbad syntax\n~~~\n~~~mermaid\nflowchart TD\n%% ' +
+    const text = invalid + '\n~~~mermaid\nflowchart TD\n%% ' +
         '长'.repeat(51000) + '\n' + lines.join('\n') + '\n~~~';
     fs.writeFileSync(source, text);
-    const result = spawnSync(process.execPath, [mac, '--yes', '--format', 'all', '--theme', 'transparent', source], {
-        cwd: root, encoding: 'utf8', timeout: 120000, env: { ...process.env, JOBS_MERMAID_DESKTOP: output }
-    });
+    const result = render(mac, root, '--format', 'all', '--theme', 'transparent', source);
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /长图.md:1/);
-    const read = ext => fs.readFileSync(path.join(output, '长图-02.' + ext));
+    assert.deepEqual(fs.readdirSync(output), ['Mermaid 导出']);
+    const read = ext => fs.readFileSync(path.join(output, 'Mermaid 导出', '长图-02.' + ext));
     const labels = read('svg').toString().replace(/<[^>]+>/g, '');
     assert.ok(labels.includes('步骤 120'), '末尾的节点应完整导出');
     const png = read('png');

@@ -535,7 +535,8 @@ show_script_intro_and_wait() {
     print -r -- "${title}【MacOS】导出 Mermaid 图${reset}"
     print -r -- "${body}1、从 Markdown 完整导出 SVG、PNG 或 PDF，在本机渲染，源文件保持不变。${reset}"
     print -r -- "${body}2、选中文档直接使用，也可输入或拖入文件或目录。来源留空或路径无效会重问。输出目录回车默认桌面。${reset}"
-    print -r -- "${body}3、首次缺少 Node.js、fzf 或渲染依赖时联网下载到个人缓存。启动日志在系统临时目录。${reset}"
+    print -r -- "${body}3、单个文件直接保存，多个文件放入新建的「Mermaid 导出」文件夹，重名自动编号。${reset}"
+    print -r -- "${body}4、首次缺少 Node.js、fzf 或渲染依赖时联网下载到个人缓存。启动日志在系统临时目录。${reset}"
 
     # 只在选项位置识别控制开关，文件名和选项值不参与模式判断。
     while (( $# )); do
@@ -572,7 +573,14 @@ show_script_intro_and_wait() {
 }
 
 report() {
-    print -ru2 -- "$1${2:+ ${link}$2${reset}}"
+    local displayed="$1"
+    if [[ -t 2 && -z ${NO_COLOR+x} && ${TERM:-dumb} != dumb && ${PLAIN_OUTPUT:-0} != 1 &&
+          ${IS_SOURCETREE_RUNTIME:-0} != 1 && $displayed =~ '退出码  (-?[0-9]+)' ]]; then
+      local number="$match[1]" shade=$'\033[1;31m'
+      [[ "$number" != 0 ]] || shade=$'\033[1;32m'
+      displayed="${displayed/退出码  $number/退出码  $shade$number$'\033[0m'}"
+    fi
+    print -ru2 -- "$displayed${2:+ ${link}$2${reset}}"
     if [[ -n $LOG_FILE ]]; then
         print -r -- "$1${2:+ $2}" >> "$LOG_FILE"
     fi
@@ -587,13 +595,45 @@ tool_ready() {
     fi
 }
 
+# 仅解析公网出口地区，不输出或保存 IP。
+jobs_download_region() {
+  local trace code=0
+  JOBS_ROUTE_REGION="${JOBS_DOWNLOAD_REGION:-}"
+  if [ -z "$JOBS_ROUTE_REGION" ]; then
+    trace="$(/usr/bin/curl -q -fsS --proto '=https' --connect-timeout 2 --max-time 3 --max-filesize 4096 \
+      https://www.cloudflare.com/cdn-cgi/trace 2>/dev/null)" || code=$?
+    [ "$code" -lt 128 ] || return "$code"
+    if [ "$code" -eq 0 ]; then
+      JOBS_ROUTE_REGION="$(printf '%s\n' "$trace" | LC_ALL=C awk '/^loc=/{n++; if ($0 ~ /^loc=[A-Z][A-Z]$/) c=substr($0,5)} END{if (n==1) print c}')"
+    fi
+  fi
+  case "$JOBS_ROUTE_REGION" in
+    CN|cn) JOBS_ROUTE_REGION=CN ;;
+    XX|T1|'') JOBS_ROUTE_REGION=unknown ;;
+    [A-Z][A-Z]|overseas|OVERSEAS) JOBS_ROUTE_REGION=overseas ;;
+    *) JOBS_ROUTE_REGION=unknown ;;
+  esac
+}
+
 # 只重试可恢复的获取失败。备用镜像也必须匹配同一官方摘要。
 fetch_tool() {
-    local url=$1 output=$2 digest=$3 mirror=$4 code result delay=2 hash
+    local url=$1 output=$2 digest=$3 mirror=$4 code result delay=2 hash speed=1024
+    if [[ -n $mirror ]]; then
+        jobs_download_region || return $?
+        if [[ $JOBS_ROUTE_REGION == CN ]]; then
+            url=$4
+            mirror=$1
+        elif [[ $1 == https://nodejs.org/dist/* ]]; then
+            mirror="https://nodejs.org/download/release/${1#https://nodejs.org/dist/}"
+        else
+            mirror=''
+        fi
+        speed=32768
+    fi
     while true; do
         report "下载到 $output" "$url"
         code=$(/usr/bin/curl -q -fsSL --proto '=https' --proto-redir '=https' \
-            --connect-timeout 15 --speed-limit 1 --speed-time 45 --write-out '%{http_code}' \
+            --connect-timeout 15 --speed-limit "$speed" --speed-time 20 --write-out '%{http_code}' \
             --output "$output" "$url")
         result=$?
         if (( result == 0 )); then
@@ -603,6 +643,7 @@ fetch_tool() {
         fi
         case "$result:$code" in
             1[23][0-9]:*|14[0-9]:*) return "$result" ;;
+            22:403|22:404) [[ -n $mirror && $url != "$1" ]] || return "$result" ;;
             22:408|22:429|22:5??|5:*|6:*|7:*|16:*|18:*|28:*|35:*|52:*|55:*|56:*|92:*) ;;
             *) report "下载失败，curl $result，HTTP $code" "$url"; return 1 ;;
         esac
@@ -613,6 +654,7 @@ fetch_tool() {
             local previous=$url
             url=$mirror
             mirror=$previous
+            speed=1024
         fi
     done
 }
