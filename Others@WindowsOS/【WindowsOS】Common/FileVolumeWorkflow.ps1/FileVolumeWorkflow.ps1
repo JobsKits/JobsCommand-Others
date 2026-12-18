@@ -334,17 +334,22 @@ function Invoke-JobsPortableVolumeTool {
         return
     }
     $script:JobsLog = $null
-    Write-Host '======== Jobs 跨平台原始分卷 ========' -ForegroundColor Red
-    Write-Host '用途：原文件名@序号of总数，大小与 SHA-256 校验，无覆盖发布；原件始终保留。' -ForegroundColor Blue
-    Write-Host '单文件 / 目录输入；目录只扫描当前层或合并时一级子目录。需要可用 fzf；Ctrl+C 取消。' -ForegroundColor Blue
-    Write-Host '旧 JobsSplit-1 清单及 gzip 通过 -LegacyManifest 使用；日志在系统临时目录。' -ForegroundColor Blue
+    Write-JobsUrlText '======== Jobs 跨平台原始分卷 ========' -ForegroundColor Green
+    Write-JobsUrlText '用途：原文件名@序号of总数，大小与 SHA-256 校验，无覆盖发布；原件始终保留。' -ForegroundColor Green
+    Write-JobsUrlText '单文件 / 目录输入；目录只扫描当前层或合并时一级子目录。需要可用 fzf；Ctrl+C 取消。' -ForegroundColor Green
+    Write-JobsUrlText '旧 JobsSplit-1 清单及 gzip 通过 -LegacyManifest 使用；日志在系统临时目录。' -ForegroundColor Green
     if ($Check) {
         $fzf = Get-Command fzf -CommandType Application -ErrorAction SilentlyContinue
         Write-JobsUrlText ('只读加载通过；fzf：' + $(if ($fzf) { '已发现，运行时继续检查可用性。' } else { '未发现，交互选择前需准备。' }))
         return
     }
     if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw '交互入口仅支持 Windows；其它平台可 -Check 或运行隔离内核测试。' }
-    if ((Read-JobsText '按回车继续；其它输入取消') -ne '') { return }
+    if ([Console]::IsInputRedirected) { throw '请在交互终端运行。' }
+    do {
+        Write-JobsUrlText '直接按回车继续，Ctrl+C 取消：' -NoNewline
+        $introAnswer = [Console]::ReadLine()
+        if ($null -eq $introAnswer) { throw '输入已结束，已取消。' }
+    } while ($introAnswer.Length -ne 0)
     $script:JobsLog = Join-Path ([IO.Path]::GetTempPath()) ('Jobs-' + $Tool + '-' + [guid]::NewGuid().ToString('N') + '.log')
     Write-JobsLog ('日志：' + $script:JobsLog)
     if ([string]::IsNullOrEmpty($Path)) { $Path = Read-JobsText '输入单文件 / 目录，回车使用入口目录' $DefaultRoot }

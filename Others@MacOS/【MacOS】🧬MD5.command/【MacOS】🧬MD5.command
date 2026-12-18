@@ -1,8 +1,7 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】🧬MD5.command
-# - 核心用途：执行“🧬MD5”对应的自动化任务。
-# - 影响范围：可能修改当前项目、用户环境或脚本指定的目标。
+# - 用途与影响：交互计算并显示 MD5 摘要。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 
 # >>> Jobs terminal style protection v1 >>>
@@ -525,7 +524,7 @@ jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
 # ======================== 基础信息 ========================
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
 # 只展示提示选项；不读取答案、不改变默认值、返回码或业务环境。
 # URL仅供显示；纯文本日志传color=0。
@@ -856,25 +855,18 @@ jobs_prompt_tee() {
 
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 SCRIPT_BASENAME=$(basename "$0" | sed 's/\.[^.]*$//')
 LOG_FILE="/tmp/${SCRIPT_BASENAME}.log"
@@ -908,18 +900,6 @@ bold_echo()      { log "\033[1m$1\033[0m"; }
 underline_echo() { log "\033[4m$1\033[0m"; }
 
 MD5_TOOL=""
-# ======================== 自述 ========================
-print_intro() {
-  bold_echo "======== 文件 MD5 计算助手（${SCRIPT_BASENAME}）========" | jobs_intro_style title
-  note_echo "使用方法：" | jobs_intro_style title
-  echo "  1. 运行脚本之后，按提示操作；" | jobs_intro_style body
-  echo "  2. 每次需要计算 MD5 时，把目标文件从 Finder 拖到终端里，回车；" | jobs_intro_style body | jobs_prompt_filter
-  echo "  3. 计算完成后，脚本不会退出，会继续等待你拖下一个文件；" | jobs_intro_style body
-  echo "  4. 如果不想继续算了，直接按 [Enter]（空输入）即可退出。" | jobs_intro_style body | jobs_prompt_filter
-  echo "" | jobs_intro_style body
-  note_echo "按 [Enter] 开始使用，或 Ctrl+C 取消..." | jobs_intro_style body | jobs_prompt_filter 1
-  IFS= read -r _
-}
 # ======================== 检测 MD5 工具 ========================
 detect_md5_tool() {
   if command -v md5 &>/dev/null; then
@@ -1012,17 +992,17 @@ interactive_loop() {
 }
 # 打印脚本内置自述，并按运行入口决定是否等待用户确认。
 show_script_intro_and_wait() {
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
   print -r -- '脚本名称：【MacOS】🧬MD5.command' | jobs_intro_style body
-  print -r -- '核心用途：执行“🧬MD5”对应的自动化任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能修改当前项目、用户环境或脚本指定的目标。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
+  print -r -- '交互计算并显示 MD5 摘要。' | jobs_intro_style body
   if [[ ! -t 0 ]]; then
     print -u2 -r -- '当前没有可交互输入，请在终端中重新运行。'
     exit 1
   fi
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 1
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 编排脚本的高层业务流程。
 # 初始化脚本运行环境，并集中承载原有的顶层执行逻辑。
@@ -1035,7 +1015,6 @@ initialize_script_runtime() {
 main() {
   show_script_intro_and_wait # 展示脚本内置自述，并按运行入口完成防误触确认。
   initialize_script_runtime # 初始化 Shell 选项、日志、依赖和入口运行状态。
-  print_intro # 执行 print_intro 对应的独立业务步骤。
   detect_md5_tool # 解析当前任务所需的路径、参数或运行上下文。
   interactive_loop # 执行 interactive_loop 对应的独立业务步骤。
 }

@@ -930,14 +930,10 @@ jobs_required_clt_tool() {
 }
 
 intro_line() {
-  local role="$1"
-  local message="$2"
-  local style='0;34'
-  [[ "$role" == title ]] && style='1;31'
-  if [[ -t 1 && -n "${TERM:-}" && "${TERM:-}" != dumb && -z "${NO_COLOR+x}" ]]; then
-    printf '\033[%sm%s\033[0m\n' "$style" "$message"
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
+    printf '\033[0;32m%s\033[0m\n' "$2"
   else
-    print -r -- "$message"
+    print -r -- "$2"
   fi
 }
 # 首先解释用途和权限，确认前不创建文件或启动监听。
@@ -954,19 +950,21 @@ show_script_intro_and_wait() {
   intro_line body '   仅在脚本运行期间补齐缺失路径并追加；脚本退出、关闭终端或停止后，不再创建记录文件或目录。'
   intro_line body '4、首次编译需要 Apple Command Line Tools；不自动安装工具，不依赖 Swift。'
   intro_line body '5、需要手动授予“输入监控”；缺少权限时自动打开授权页面并标红加粗 App 路径；保存记录无需管理员密码。'
-  jobs_prompt_output intro_line body '6、保留空格、回车和制表符；忽略快捷键和非文字键，不还原光标移动、删除、输入法最终文字或粘贴内容；安全输入期间暂停。'
+  intro_line body '6、保留空格、回车和制表符；忽略快捷键和非文字键，不还原光标移动、删除、输入法最终文字或粘贴内容；安全输入期间暂停。'
   intro_line body '7、记录可能包含私人文字；目录权限 700、文件权限 600，仅当前用户及管理员可读。'
   intro_line body '8、无网络上传、无开机启动；启动脚本持续等待，菜单栏保留记录状态与停止入口，不弹出浮窗。'
-  jobs_prompt_output intro_line body '9、开启：双击本脚本，首次回车准备程序，再次回车确认开始；输入任意字符取消，启动前可按 Ctrl+C 退出。'
+  intro_line body '9、开启：双击本脚本，首次回车准备程序，之后单独确认开始，确认时输入任意字符取消，启动前可按 Ctrl+C 退出。'
   intro_line body '10、关闭：在启动终端按 Ctrl+C、关闭该终端，或使用菜单停止；另一个终端输入 stop 也可停止并保存。'
   intro_line body '11、原生 App 缓存在 ~/Library/Caches/JobsKeyboardRecorder；stop 安装到 ~/.local/bin，必要时备份并补充 zsh PATH。'
   if [[ ! -t 0 || ! -t 1 ]]; then
     print -u2 -r -- '✖ 请双击此 .command，或在可交互的终端中运行。'
     exit 1
   fi
-  local answer=''
-  IFS= read -r "answer?$(jobs_prompt_render '按回车准备；Ctrl+C 取消：')" || exit 1
-  [[ -z "$answer" ]] || exit 0
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 初始化私有日志和可回收的构建目录。
 initialize_runtime() {

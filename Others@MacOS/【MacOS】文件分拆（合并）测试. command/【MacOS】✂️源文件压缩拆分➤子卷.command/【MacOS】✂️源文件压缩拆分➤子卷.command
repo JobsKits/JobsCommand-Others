@@ -1707,20 +1707,23 @@ error_echo() {
 # 第一屏说明影响范围，确认之前不创建日志或写入目标。
 show_script_intro_and_wait() {
   prepare_display
-  print_styled '1;31' "======== Jobs 文件拆分（${SCRIPT_PATH:t}）========"
-  print_styled '0;34' "工具版本：$SCRIPT_VERSION"
-  print_styled '0;34' '1、拖入单文件或目录，或用一个位置参数指定；目录模式不递归子目录。'
-  print_styled '0;34' '2、分卷上限：50 MiB、100 MiB、1900 MiB 或自定义 MiB。'
-  print_styled '0;34' '3、先在独占临时目录生成分卷，大小和 SHA-256 校验成功后发布。'
-  print_styled '0;34' '4、已有分卷目录不覆盖；删除源文件必须精确输入 YES，回车保留。'
-  print_styled '0;34' '5、检查系统工具与实际 fzf 选项，缺失或损坏时仅准备必需 fzf，不全局升级软件。'
-  print_styled '0;34' "日志：${LOG_FILE}；Ctrl+C 可取消。"
+  print_styled '0;32' "======== Jobs 文件拆分（${SCRIPT_PATH:t}）========"
+  print_styled '0;32' "工具版本：$SCRIPT_VERSION"
+  print_styled '0;32' '1、拖入单文件或目录，或用一个位置参数指定；目录模式不递归子目录。'
+  print_styled '0;32' '2、分卷上限：50 MiB、100 MiB、1900 MiB 或自定义 MiB。'
+  print_styled '0;32' '3、先在独占临时目录生成分卷，大小和 SHA-256 校验成功后发布。'
+  print_styled '0;32' '4、已有分卷目录不覆盖；删除源文件必须精确输入 YES，回车保留。'
+  print_styled '0;32' '5、检查系统工具与实际 fzf 选项，缺失或损坏时仅准备必需 fzf，不全局升级软件。'
+  print_styled '0;32' "日志：${LOG_FILE}；Ctrl+C 可取消。"
   if [[ ! -t 0 ]]; then
-    print_styled '1;31' '✖ 缺少可交互输入，请在终端中运行。'
+    print_styled '0;32' '✖ 缺少可交互输入，请在终端中运行。'
     exit 1
   fi
-  jobs_prompt_output --question printf '➤ 按 [Enter] 继续，或 Ctrl+C 退出：'
-  IFS= read -r REPLY || exit 1
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 确认后初始化运行选项、相对定位和日志。
 initialize_runtime() {

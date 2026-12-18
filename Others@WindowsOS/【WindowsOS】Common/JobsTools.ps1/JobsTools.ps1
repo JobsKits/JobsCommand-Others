@@ -549,7 +549,7 @@ function Invoke-JobsKeyboardLauncher {
 function Invoke-JobsTool([string]$Tool,[switch]$Check) {
     $script:JobsLog=$null
     $summary=@{'Caddy'='本地域名反代；写入独立配置，可选备份修改 hosts，启动/停止专属 Caddy。';'Scheduler'='管理当前用户 JobsScheduler- 任务；新增、启停和删除均明确确认。';'Mock'='以所选 JSON 目录启动/停止回环 Mock 服务，状态日志保存在当前用户目录。';'StirlingPDF'='准备并管理官方 PDF 服务容器；监听回环8088，保留专属持久数据卷。';'MockData'='下载/快进更新 JobsMockData 到选定父目录；保留本地改动。';'AppendUnique'='备份后向 UTF-8 文件追加唯一整行，不记录正文。';'PackageManager'='通过 winget 安装/升级你输入的明确包ID，先显示软件源。';'ReplaceText'='在所选文件树中预览并备份替换字面文本，跳过依赖与生成目录。';'DecodeURL'='解码 URL 编码字符串并复制到剪贴板，不记录正文。';'SplitFile'='保留源文件，生成可选gzip分卷与 SHA-256 清单。';'MergeFile'='校验 JobsSplit-1 分卷并重建新目标，拒绝覆盖已有文件。';'MD5'='读取指定普通文件并显示 MD5，不修改原文件。';'Timestamp'='转换 Unix 秒/毫秒/微秒时间戳，显示本地时区与UTC。';'Screenshot'='打开所选HTML并输出整页/元素PNG；可选私有安装Puppeteer，页面脚本可能联网。';'OpenTerminal'='在选定真实目录打开 cmd.exe，不拼接可执行Shell文本。';'FileCount'='读取所选目录普通文件并按扩展名统计，跳过依赖与生成目录。';'KeyboardRecorder'='显示同进程可见键盘面板；点击开始并确认后只在内存记录按键名/时间，关闭停止，不联网。'}
-    Write-JobsEnterChoiceText ("Jobs Windows｜$Tool`n用途与影响："+$summary[$Tool]+"`n确认后显示实际日志位置；Ctrl+C 取消，危险变更精确 YES。")
+    Write-JobsEnterChoiceText ("Jobs Windows｜$Tool`n用途与影响："+$summary[$Tool]+"`n确认后显示实际日志位置；Ctrl+C 取消，危险变更精确 YES。") -ForegroundColor Green
     if($Check){
         $dependencies=@{Caddy=@('caddy.exe');Mock=@();StirlingPDF=@('docker.exe');MockData=@('git.exe');Screenshot=@('node.exe','npm.cmd');PackageManager=@('winget.exe');Scheduler=@('Get-ScheduledTask');KeyboardRecorder=@()}
         Write-JobsEnterChoiceText '只读检查：入口与模块加载成功；只查询命令是否存在，不启动或写业务文件。'
@@ -557,7 +557,12 @@ function Invoke-JobsTool([string]$Tool,[switch]$Check) {
         return
     }
     if([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT){throw '本入口仅支持 Windows；当前平台只能使用 -Check。'}
-    if((Read-JobsText '按回车继续；输入任意字符取消') -ne ''){return}
+    if ([Console]::IsInputRedirected) { throw '请在交互终端运行。' }
+    do {
+        Write-JobsEnterChoiceText '直接按回车继续，Ctrl+C 取消：' -NoNewline -Question
+        $introAnswer = [Console]::ReadLine()
+        if ($null -eq $introAnswer) { throw '输入已结束，已取消。' }
+    } while ($introAnswer.Length -ne 0)
     $script:JobsLog=Join-Path ([IO.Path]::GetTempPath()) ("Jobs-"+$Tool+'-'+[Guid]::NewGuid().ToString('N')+'.log')
     Write-JobsLog "日志：$script:JobsLog"
     switch($Tool){

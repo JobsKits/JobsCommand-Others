@@ -530,9 +530,9 @@ show_script_intro_and_wait() {
     if [[ -t 0 && -t 1 && -n ${TERM:-} && $TERM != dumb && -z ${NO_COLOR+x} &&
           ${PLAIN_OUTPUT:-0} != 1 && ${IS_SOURCETREE_RUNTIME:-0} != 1 ]] &&
        ! /usr/bin/env | LC_ALL=C /usr/bin/grep -qiE '^(SOURCETREE|SOURCE_TREE)'; then
-        title=$'\e[1;31m' body=$'\e[0;34m' link=$'\e[32;4m' reset=$'\e[0m'
+        title=$'\e[1;31m' body=$'\e[0;32m' link=$'\e[32;4m' reset=$'\e[0m'
     fi
-    print -r -- "${title}【MacOS】导出 Mermaid 图${reset}"
+    print -r -- "${body}【MacOS】导出 Mermaid 图${reset}"
     print -r -- "${body}1、从 Markdown 完整导出 SVG、PNG 或 PDF，在本机渲染，源文件保持不变。${reset}"
     print -r -- "${body}2、选中文档直接使用，也可输入或拖入文件或目录。来源留空或路径无效会重问。输出目录回车默认桌面。${reset}"
     print -r -- "${body}3、单个文件直接保存，多个文件放入新建的「Mermaid 导出」文件夹，重名自动编号。${reset}"
@@ -568,8 +568,11 @@ show_script_intro_and_wait() {
     fi
     [[ -t 0 && -t 1 ]] || { print -ru2 -- '请在交互终端中启动，或用 --yes 指定文件或目录。'; return 2; }
     local answer
-    print -rn -- "${title}按回车继续，输入其他内容取消，Ctrl+C 停止。${reset} "
-    IFS= read -r answer && [[ -z $answer ]] || return 130
+    while true; do
+        print -rn -- "${title}直接按回车继续，Ctrl+C 取消：${reset}"
+        IFS= read -r answer || return 130
+        [[ -z "$answer" ]] && break
+    done
 }
 
 report() {

@@ -37,13 +37,13 @@ supports_color() {
 show_script_intro_and_wait() {
     local answer=''
     if supports_color; then
-        printf '\033[1;31m连接时间胶囊\033[0m\n'
-        printf '\033[0;34m回车后连接；有迁移配置时验证共享和缓存工作卷。\033[0m\n'
-        printf '\033[0;34m连接成功后，终端和日志显示设备局域网 IPv4 与完整 SMB 会话详情。\033[0m\n'
-        printf '\033[0;34m查找共享最多等待120秒，可按 Ctrl+C 取消；不会强制推出或绕过锁定。\033[0m\n'
-        printf '\033[0;34m日志位于系统临时目录，脚本不读取或保存密码。\033[0m\n'
-        printf '\033[0;34m仅有系统空挂载标记时先留存再重建挂载点；其它本地内容保留并停止。\033[0m\n'
-        printf '目标：\033[32;4m%s\033[0m\n' "$SERVER_URL"
+        printf '\033[0;32m连接时间胶囊\033[0m\n'
+        printf '\033[0;32m回车后连接；有迁移配置时验证共享和缓存工作卷。\033[0m\n'
+        printf '\033[0;32m连接成功后，终端和日志显示设备局域网 IPv4 与完整 SMB 会话详情。\033[0m\n'
+        printf '\033[0;32m查找共享最多等待120秒，可按 Ctrl+C 取消；不会强制推出或绕过锁定。\033[0m\n'
+        printf '\033[0;32m日志位于系统临时目录，脚本不读取或保存密码。\033[0m\n'
+        printf '\033[0;32m仅有系统空挂载标记时先留存再重建挂载点；其它本地内容保留并停止。\033[0m\n'
+        printf '\033[0;32m目标：\033[32;4m%s\033[0m\n' "$SERVER_URL"
     else
         printf '%s\n' '连接时间胶囊' '回车后连接；有迁移配置时验证共享和缓存工作卷。' \
             '连接成功后，终端和日志显示设备局域网 IPv4 与完整 SMB 会话详情。' \
@@ -55,15 +55,11 @@ show_script_intro_and_wait() {
         printf '%s\n' '请在交互终端运行并按回车确认。' >&2
         return 2
     fi
-    if supports_color; then
-        printf '\033[1;36m开始连接时间胶囊\033[0m？[\033[1;32m直接回车连接\033[0m / \033[1;31m输入任意内容后回车取消\033[0m]：'
-    else
-        printf '%s' '开始连接时间胶囊？[直接回车连接 / 输入任意内容后回车取消]：'
-    fi
-    if ! IFS= read -r answer || [[ -n "$answer" ]]; then
-        printf '%s\n' '已取消连接。'
-        return 130
-    fi
+    while true; do
+        printf '%s' '直接按回车继续，Ctrl+C 取消：'
+        IFS= read -r answer || return 130
+        [[ -z "$answer" ]] && break
+    done
 }
 # 从实际脚本位置初始化路径，并建立本次私有日志。
 initialize_runtime() {

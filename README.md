@@ -44,6 +44,8 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
+交互终端的首屏自述使用绿色，直接按回车继续。输入文字或空格后会重新提示，按 `Ctrl+C` 或结束输入可取消。业务选项和危险操作另行确认。无颜色终端使用纯文本。
+
 本仓提供本地服务、文件处理、权限与开发辅助工具。macOS 与 Windows 各有对应入口，先按任务选择具体功能，再核对该脚本的输入、产物和作用范围。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">双平台入口 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->

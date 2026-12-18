@@ -1,8 +1,7 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】Caddy本地域名映射.command
-# - 核心用途：执行“Caddy本地域名映射”对应的自动化任务。
-# - 影响范围：可能修改当前项目、用户环境或脚本指定的目标。
+# - 用途与影响：关闭旧映射，配置本地 Caddy HTTPS 服务、/etc/hosts 和系统代理绕过列表，可能需要管理员权限。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 
 # >>> Jobs Homebrew regional downloads >>>
@@ -792,7 +791,7 @@ jobs_terminal_style_bootstrap "$0" "$@"
 # Caddy macOS 本地域名 HTTPS 映射脚本
 # ============================================================
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # >>> Jobs Homebrew install choice >>>
 # 输出安装诊断，避免混入返回的命令路径。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
@@ -1550,25 +1549,18 @@ jobs_brew_stop_failed_install() {
 # <<< Jobs Homebrew install choice <<<
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" && pwd)"
 SCRIPT_PATH="${SCRIPT_DIR}/$(basename -- "$0")"
@@ -1633,80 +1625,6 @@ pause_to_exit() {
   jobs_prompt_output --question echo "按 [Enter] 退出..."
   local _pause
   IFS= read -r _pause
-}
-# 展示脚本用途和影响范围，并在执行前等待用户确认。
-show_readme() {
-  clear
-  cat <<EOF_README | jobs_intro_style auto | jobs_prompt_filter
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Caddy macOS 本地域名 HTTPS 映射脚本
-============================================================
-➤ 这个脚本会执行以下动作：
-1. 显示自述文件并阻塞，确认后才执行任何系统修改。
-2. 确认后第一件事先关闭旧 Caddy 后台映射，避免历史配置干扰。
-3. 接收 2 个参数：本地地址+端口、需要映射的 URL 字符串名。
-4. 自检 Homebrew；未安装则按芯片架构自动安装。
-5. 自检 Caddy；未安装则通过 Homebrew 安装。
-6. 所有升级类操作统一为：直接按 [Enter] 跳过；输入任意字符后回车执行升级。
-7. 检测本地服务是否可访问；不可访问时默认不继续启动映射，避免直接 502。
-8. 写入 /etc/hosts，把映射域名指向 127.0.0.1。
-9. 自动把映射域名加入 macOS 系统代理绕过列表。
-10. 生成 Caddyfile，禁用 HTTP/3，只保留 HTTP/1.1 + HTTP/2。
-11. localhost 会自动转为 127.0.0.1，避免 Caddy 优先访问 ::1 导致 502。
-12. Caddy 反代时把上游 Host 改成本地地址，降低 Vite allowedHosts 拦截概率。
-13. 最后按 [Enter] 后启动 Caddy 后台 HTTPS 反向代理；关闭终端不影响映射继续运行。
-
-使用示例：
-  直接双击运行，然后按提示输入：
-    本地地址+端口：localhost:5173
-    映射 URL 字符串名：jobs.pdf.com
-
-  或者命令行传参：
-    "脚本路径" "localhost:5173" "jobs.pdf.com"
-
-  只关闭旧后台映射：
-    "脚本路径" --stop
-
-⚠ 注意：
-1. 本脚本会占用 443 端口；如果 443 被非 Caddy 服务占用，脚本不会强杀。
-2. Caddy 只负责反向代理，不负责启动你的本地服务。
-3. 如果本地服务未运行，浏览器会看到 502；新版脚本默认会拦住这种情况。
-4. 如果目标服务是 Vite，仍建议启动服务时显式加入 allowed host。
-5. .com 是公网 TLD，本机映射依赖 /etc/hosts；长期开发更建议使用 .test。
-6. 映射启动后可以直接关闭终端；再次运行脚本会先关闭旧后台映射。
-
-日志文件：
-  $LOG_FILE
-
-脚本路径：
-  $SCRIPT_PATH
-============================================================
-EOF_README
-  jobs_prompt_output --question printf '%s\n' '确认理解后，按 [Enter] 开始...'
-  local _confirm
-  IFS= read -r _confirm
 }
 # 检查当前运行条件是否满足后续流程要求。
 ensure_sudo() {
@@ -2369,24 +2287,22 @@ open_target_url() {
 }
 # 打印脚本内置自述，并按运行入口决定是否等待用户确认。
 show_script_intro_and_wait() {
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
   print -r -- '脚本名称：【MacOS】Caddy本地域名映射.command' | jobs_intro_style title
-  print -r -- '核心用途：执行“Caddy本地域名映射”对应的自动化任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能修改当前项目、用户环境或脚本指定的目标。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
+  print -r -- '关闭旧映射，配置本地 Caddy HTTPS 服务、/etc/hosts 和系统代理绕过列表，可能需要管理员权限。' | jobs_intro_style body
   if [[ ! -t 0 ]]; then
     print -u2 -r -- '当前没有可交互输入，请在终端中重新运行。'
     return 1
   fi
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 130
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 130
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # ------------------------------------------------------------
 # main 收口
 # 执行入口下沉后的完整业务流程和控制逻辑。
 run_main_business_flow() {
-  # 展示脚本说明并等待用户确认影响范围。
-  show_readme
 
   # 执行当前流程中的独立业务步骤：highlight_echo。
   highlight_echo "开始 Caddy 本地域名映射"

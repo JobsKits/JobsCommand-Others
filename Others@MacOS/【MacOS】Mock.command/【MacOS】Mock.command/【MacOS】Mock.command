@@ -1,8 +1,7 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】Mock.command
-# - 核心用途：执行“Mock”对应的自动化任务。
-# - 影响范围：可能修改当前项目、用户环境或脚本指定的目标。
+# - 用途与影响：准备 Python 环境，启动本地 Mock 数据服务并在浏览器中查看结果。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 
 # >>> Jobs Homebrew regional downloads >>>
@@ -790,7 +789,7 @@ jobs_terminal_style_bootstrap "$0" "$@"
 
 # ================================== 基础信息 ==================================
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # >>> Jobs Homebrew install choice >>>
 # 输出安装诊断，避免混入返回的命令路径。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
@@ -1946,25 +1945,18 @@ jobs_mock_python_preflight() {
 # 按终端能力渲染自述，纯文本环境不输出 ANSI。
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 SCRIPT_PATH="${0:A}"
 SCRIPT_BASENAME="$(basename "$0" | sed 's/\.[^.]*$//')"
@@ -2497,24 +2489,6 @@ open_json_in_browser() {
   open_url "$url"
   success_echo "浏览器已打开"
 }
-# ================================== 自述说明 ==================================
-# 展示脚本用途和影响范围，并在执行前等待用户确认。
-show_intro() {
-  print_divider
-  bold_echo "本脚本将执行以下流程：" | jobs_intro_style title
-  log "1. 自述说明，并等待你回车" | jobs_intro_style body | jobs_prompt_filter
-  log "2. 内嵌预检 Homebrew：缺失时选路径安装，已有时更新本体与公式索引" | jobs_intro_style body
-  log "3. 内嵌预检 Python：复用健康版本，不满足要求才安装或修复" | jobs_intro_style body
-  log "4. 检查 fzf：没有就安装，有就可选升级" | jobs_intro_style body
-  log "5. 切换到脚本所在目录" | jobs_intro_style body
-  log "6. 后台启动本地服务：http://${HOST}:${PORT}" | jobs_intro_style body
-  log "7. 优先从 jsons 文件夹里用 fzf 选择一个 json 文件；若 jsons 不存在则回退扫描脚本目录" | jobs_intro_style body
-  log "8. 浏览器自动打开对应地址（已处理空格/中文等 URL 编码）" | jobs_intro_style body
-  log "9. 脚本退出后服务仍保持运行，可直接关闭终端" | jobs_intro_style body
-  log "10. 以后可用 start / stop / status / restart 管理服务" | jobs_intro_style body
-  print_divider
-  pause_enter
-}
 # 封装 show_runtime_summary 对应的独立处理逻辑。
 show_runtime_summary() {
   print_divider
@@ -2539,7 +2513,6 @@ show_usage() {
 # ================================== 主流程 ==================================
 # 封装 main_start_flow 对应的独立处理逻辑。
 main_start_flow() {
-  show_intro
   ensure_brew
   ensure_python3
   ensure_fzf
@@ -2554,18 +2527,18 @@ main_start_flow() {
 }
 # 打印脚本内置自述，并按运行入口决定是否等待用户确认。
 show_script_intro_and_wait() {
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
   print -r -- "Python 环境：确认后更新 Homebrew；缺失时选择安装路径，Python 不满足要求才修复。" | jobs_intro_style body
   print -r -- '脚本名称：【MacOS】Mock.command' | jobs_intro_style title
-  print -r -- '核心用途：执行“Mock”对应的自动化任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能修改当前项目、用户环境或脚本指定的目标。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
+  print -r -- '准备 Python 环境，启动本地 Mock 数据服务并在浏览器中查看结果。' | jobs_intro_style body
   if [[ ! -t 0 ]]; then
     print -u2 -r -- '当前没有可交互输入，请在终端中重新运行。'
     exit 1
   fi
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 1
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 执行入口下沉后的完整业务流程和控制逻辑。
 run_main_business_flow() {

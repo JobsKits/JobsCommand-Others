@@ -922,20 +922,23 @@ message() {
 # 首屏展示用途与删除边界，确认前不进行真实业务。
 show_script_intro_and_wait() {
   prepare_display
-  message "======== Jobs 子卷合并（${SCRIPT_PATH:t}）========" '1;31'
-  message "工具版本：$SCRIPT_VERSION" '0;34'
-  message '1、拖入目录或用一个位置参数指定；扫描本层与一级子目录，兼容平铺及分卷目录。' '0;34'
-  message '2、按完整原文件名分组，检查总数、重复及缺号；按数字卷号合并，兼容补零编号。' '0;34'
-  message '3、显式指定分卷目录时在父目录还原；扫描父目录或默认目录时在该目录输出。' '0;34'
-  message '4、默认保留分卷；只有精确输入 YES 才删除本组分卷，不递归删除目录。' '0;34'
-  message '5、只检查本机 fzf 和系统命令，不安装、不升级、不修改 Shell 配置。' '0;34'
-  message "日志：${LOG_FILE}；按 Ctrl+C 退出。" '0;34'
+  message "======== Jobs 子卷合并（${SCRIPT_PATH:t}）========" '0;32'
+  message "工具版本：$SCRIPT_VERSION" '0;32'
+  message '1、拖入目录或用一个位置参数指定；扫描本层与一级子目录，兼容平铺及分卷目录。' '0;32'
+  message '2、按完整原文件名分组，检查总数、重复及缺号；按数字卷号合并，兼容补零编号。' '0;32'
+  message '3、显式指定分卷目录时在父目录还原；扫描父目录或默认目录时在该目录输出。' '0;32'
+  message '4、默认保留分卷；只有精确输入 YES 才删除本组分卷，不递归删除目录。' '0;32'
+  message '5、只检查本机 fzf 和系统命令，不安装、不升级、不修改 Shell 配置。' '0;32'
+  message "日志：${LOG_FILE}；按 Ctrl+C 退出。" '0;32'
   if [[ ! -t 0 ]]; then
-    message '✖ 缺少交互终端，请在 Terminal 中运行。' '1;31'
+    message '✖ 缺少交互终端，请在 Terminal 中运行。' '0;32'
     exit 1
   fi
-  jobs_prompt_output --question print -n -r -- '➤ 按 [Enter] 继续，或 Ctrl+C 退出：'
-  IFS= read -r _ || exit 1
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 在用户确认后初始化日志与中断处理。
 initialize_runtime() {
