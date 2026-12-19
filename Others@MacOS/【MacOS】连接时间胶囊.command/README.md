@@ -2,7 +2,19 @@
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
-[toc]
+<!-- jobs-toc:start -->
+<!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
+<details>
+<summary>📚 目录（点击展开 / 收起）</summary>
+
+- [一、使用方式](#usage)
+- [二、连接行为与日志](#behavior)
+  - [2.1、既有配置下的工作盘连接](#managed-work-volumes)
+- [三、验证范围](#validation)
+  - [3.1、本机迁移状态（2026-11-16）](#migration-status)
+
+</details>
+<!-- jobs-toc:end -->
 
 ---
 
