@@ -38,6 +38,8 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
+> 当前总行数：134（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 `Jobs 计划任务` 是一个面向 macOS 的原生菜单栏计划任务管理器。它不重新实现计时守护进程，而是为每个任务生成独立的 `LaunchAgent`，由系统原生 `launchd` 调度。
 
 项目使用 [**Swift**](https://www.swift.org/) 与 AppKit/SwiftUI 构建菜单栏和管理界面，使用 `./Jobs计划任务.command` 作为统一安装、启动、升级、诊断和卸载入口。

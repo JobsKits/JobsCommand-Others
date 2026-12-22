@@ -20,6 +20,8 @@
 
 ## 🔥 <span id="前言">前言</span>
 
+> 当前总行数：18（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 生成并启动本机菜单栏计时工具，展示当前编译耗时、最近构建记录和悬浮看板。入口使用系统 [**zsh**](https://www.zsh.org/)，在本机编译内嵌 Swift 程序。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、功能覆盖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->

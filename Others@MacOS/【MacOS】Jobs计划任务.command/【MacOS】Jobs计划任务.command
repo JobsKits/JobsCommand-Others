@@ -275,6 +275,11 @@ jobs_brew_release_route() {
 jobs_terminal_style_run() {
     # 无法可靠保存原色时，沿用脚本已有的纯文本约定。
     jobs_terminal_style_plain() {
+        # 不能切换调色板时，仅为交互自述保留 ANSI。
+        if [[ -t 1 && -z "${NO_COLOR+x}" && "${PLAIN_OUTPUT:-0}" != 1 && -n "${TERM:-}" && "$TERM" != dumb ]] &&
+           (( $(/usr/bin/tput colors 2>/dev/null || echo 0) >= 8 )); then
+            export JOBS_INTRO_ANSI=1
+        fi
         PLAIN_OUTPUT=1
         NO_COLOR=1
         FORCE_COLOR=0
@@ -771,6 +776,8 @@ jobs_terminal_style_bootstrap() {
        env | LC_ALL=C grep -qiE '^(SOURCETREE|SOURCE_TREE)'; then
         return 0
     fi
+    # Apple 终端支持 ANSI 文字颜色，跳过可能失答并吞掉按键的调色板查询。
+    [ "${TERM_PROGRAM:-}" = Apple_Terminal ] && return 0
     case ${JOBS_TERMINAL_STYLE_OWNER:-} in
         ''|*[!0-9]*) ;;
         *)
@@ -1614,7 +1621,7 @@ jobs_fzf_ensure() {
     command_status=("${pipestatus[@]}")
     result=${command_status[1]}
     log_result=${command_status[2]}
-    if (( log_result != 0 )); then print -u2 -r -- "✖ fzf 输出记录失败，退出码 $log_result；未继续重试或报告就绪。"; return "$log_result"; fi
+    if (( log_result != 0 )); then jobs_prompt_output print -u2 -r -- "✖ fzf 输出记录失败，退出码 $log_result；未继续重试或报告就绪。"; return "$log_result"; fi
     if (( result == 0 )); then
       rehash
       if jobs_fzf_find; then jobs_fzf_note "✔ fzf 已通过版本与菜单选项复检：$JOBS_FZF_BIN"; return 0; fi
@@ -1631,12 +1638,22 @@ jobs_fzf_ensure() {
     (( delay < 30 )) && delay=$(( delay * 2 > 30 ? 30 : delay * 2 ))
   done
 }
-# 单选默认取消，操作行与业务数据分开；返回、取消和失败分别传播。
+# 单选时，操作行与业务数据分开；返回、取消和失败分别传播。
 # 形成独立的选择结果、动作与查询，不把返回控制混入业务数据。
 jobs_fzf_pick() {
+  local code
+  while true; do
+    code=0
+    jobs_fzf_pick_once "$@" || code=$?
+    (( code == 21 )) || return "$code"
+    # 在子进程重显首屏，避免重新解析参数时改变当前执行计划。
+    ( show_script_intro_and_wait ) >&2 || return $?
+  done
+}
+jobs_fzf_pick_once() {
   local title="$1" level="${2:-root}" selected="" result=0 record="" key="" choice="" index=0 header=""
   shift 2
-  local -a choices=("$@") menu=($'C\t× 取消本轮')
+  local -a choices=("$@") menu=()
   JOBS_FZF_SELECTED=""
   JOBS_FZF_QUERY="${JOBS_FZF_INITIAL_QUERY:-}"
   (( ${#choices[@]} )) || return 1
@@ -1648,7 +1665,7 @@ jobs_fzf_pick() {
   if (( ${#choices[@]} == 1 && ! force )); then JOBS_FZF_SELECTED="${choices[1]}"; return 0; fi
   jobs_fzf_ensure >&2 || return $?
   if [[ "$level" == root ]]; then
-    header='↑/↓ 或 Tab 选择；回车确认；← / Esc / Ctrl+C 取消'
+    header='↑/↓ 或 Tab 选择；回车确认；← 返回自述；Esc / Ctrl+C 取消'
   else
     menu+=($'B\t← 返回上一层')
     header='↑/↓ 或 Tab 选择；回车确认；← 返回上一层；Esc / Ctrl+C 取消'
@@ -1658,9 +1675,11 @@ jobs_fzf_pick() {
     (( index += 1 ))
     menu+=("D${index}"$'\t'"$choice")
   done
+  local bindings='up:up,down:down,tab:down,shift-tab:up'
+  [[ "$level" == root || -n "$JOBS_FZF_QUERY" ]] || bindings+=',start:pos(2)'
   selected="$(print -rl -- "${menu[@]}" | /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND \
     "$JOBS_FZF_BIN" --no-multi --sync --print-query --query="$JOBS_FZF_QUERY" --layout=reverse --height=60% --border --delimiter=$'\t' --with-nth=2.. --prompt="$title > " \
-      --bind='up:up,down:down,tab:down,shift-tab:up' --expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left --header="$header")" || result=$?
+      --bind="$bindings" --expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left --header="$header")" || result=$?
   if [[ "$selected" == *$'\n'* ]]; then
     JOBS_FZF_QUERY="${selected%%$'\n'*}"
     selected="${selected#*$'\n'}"
@@ -1673,11 +1692,11 @@ jobs_fzf_pick() {
     if [[ -t 0 || -t 2 ]]; then
       while IFS= read -sk 1 -t 0.15 queued_key 2>/dev/null; do :; done
     fi
-    [[ "$level" == root ]] && return 130 || return 20
+    [[ "$level" == root ]] && return 21 || return 20
   fi
   (( result == 0 )) || { (( result == 1 || result == 130 )) && return 130; return "$result"; }
   key="${record%%$'\t'*}"
-  [[ -n "$record" && "$key" != C ]] || return 130
+  [[ -n "$record" ]] || return 130
   [[ "$key" != B ]] || return 20
   [[ "$key" == D<-> ]] || { jobs_fzf_note '✖ 选择器返回无效操作标记。'; return 1; }
   index="${key#D}"
@@ -1697,7 +1716,7 @@ jobs_fzf_choose() {
 
 jobs_intro_style() {
   local intro_color=0
-  if [[ -t 1 ]] && jobs_prompt_color_ready; then
+  if [[ -t 1 && "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]] && { jobs_prompt_color_ready || [[ "${JOBS_INTRO_ANSI:-0}" == 1 ]]; }; then
     intro_color=1
   fi
   /usr/bin/awk -v color="$intro_color" '
@@ -1908,7 +1927,7 @@ ensure_scheduler_build_environment() {
   success_echo 'Swift 已通过当前进程复检，继续本次所选编译。'
 }
 # 展示管理菜单并执行用户选中的动作。
-# 明确参数可直达只读/卸载；交互管理默认取消，选中后才准备该动作所需环境。
+# 明确参数可直达只读/卸载；交互管理按 Esc 取消，选中后才准备该动作所需环境。
 show_menu_and_run() {
   local choice="" result=0
   if (( $# )); then
@@ -1919,11 +1938,11 @@ show_menu_and_run() {
       --upgrade) choice=upgrade ;;
       --check) choice=check ;;
       --uninstall) choice=uninstall ;;
-      *) error_echo '支持 --install / --start / --upgrade / --check / --uninstall；无参数显示默认取消的键盘菜单。'; return 2 ;;
+      *) error_echo '支持 --install / --start / --upgrade / --check / --uninstall；无参数显示键盘菜单。'; return 2 ;;
     esac
   else
     while true; do
-      choice="$(jobs_fzf_choose 'Jobs计划任务管理（默认取消）' root \
+      choice="$(jobs_fzf_choose 'Jobs计划任务管理' root \
         "安装并启动：$APP_PATH" '启动已安装 App' '重新编译升级（保留任务数据）' '只读环境诊断' '卸载（另需精确确认）')" || result=$?
       (( result == 0 )) || return "$result"
       case "$choice" in

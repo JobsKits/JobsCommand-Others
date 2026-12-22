@@ -31,6 +31,8 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
+> 当前总行数：32（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 `【MacOS】✂️源文件压缩拆分➤子卷.command` 在 [**macOS**](https://www.apple.com/macos/) 中将明确指定的单文件或目录中的勾选文件拆成 `文件名@序号of总数` 分卷；支持 50 MiB、100 MiB、1900 MiB 与自定义上限。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、适用场景 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->

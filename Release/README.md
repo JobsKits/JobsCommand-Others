@@ -19,6 +19,8 @@
 
 ## 🔥 <span id="前言">前言</span>
 
+> 当前总行数：15（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 本目录集中保存 MD5 工具包与共享分卷测试样本。返回[仓库总览](../README.md)；拆分、合并工具的完整说明见 [MacOS 文件子卷工具](<../Others@MacOS/【MacOS】文件分拆（合并）测试. command/README.md>)。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、目录与用途 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->

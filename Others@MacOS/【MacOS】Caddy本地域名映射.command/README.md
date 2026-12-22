@@ -41,20 +41,27 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
-- 采用 Shell 脚本的原因：Shell 来自 [**macOS**](https://www.apple.com/macos/) 原生系统底层，虽然写法相对繁琐冗杂，但执行效率高，并且不需要额外介入 [**Ruby**](https://www.ruby-lang.org)、[**Python**](https://www.python.org) 等第三方运行环境，因此具备更好的移植性。
+> 当前总行数：97（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 > 当前脚本：`【MacOS】Caddy本地域名映射.command`
 
 - 🔧 **工欲善其事必先利其器**
+
 - 🌋 **站在巨人的肩膀上，才能看得更远**
+
 - ✝️ **面向信仰编程**
+
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、🎯 脚本白皮书 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+
+- 采用 Shell 脚本的原因：Shell 来自 [**macOS**](https://www.apple.com/macos/) 原生系统底层，虽然写法相对繁琐冗杂，但执行效率高，并且不需要额外介入 [**Ruby**](https://www.ruby-lang.org)、[**Python**](https://www.python.org) 等第三方运行环境，因此具备更好的移植性。
+
+
+
 - 🔔 **温馨提示**：本脚本用于把本机服务映射成 HTTPS 本地域名，例如：
 
   ```shell
   http://localhost:5173  ➤  https://jobs.pdf.com
   ```
-
-## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、🎯 脚本白皮书 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 本脚本用于 macOS 本地开发场景，自动完成 Caddy 自检安装、hosts 写入、代理绕过、Caddyfile 生成、HTTPS 证书信任和后台反向代理启动。
 

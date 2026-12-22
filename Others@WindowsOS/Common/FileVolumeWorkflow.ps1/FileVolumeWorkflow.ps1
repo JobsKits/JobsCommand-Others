@@ -346,7 +346,7 @@ function Invoke-JobsPortableVolumeTool {
     if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw '交互入口仅支持 Windows；其它平台可 -Check 或运行隔离内核测试。' }
     if ([Console]::IsInputRedirected) { throw '请在交互终端运行。' }
     do {
-        Write-JobsUrlText '直接按回车继续，Ctrl+C 取消：' -NoNewline
+        Write-JobsEnterChoiceText '直接按回车继续，Ctrl+C 取消：' -NoNewline -Question
         $introAnswer = [Console]::ReadLine()
         if ($null -eq $introAnswer) { throw '输入已结束，已取消。' }
     } while ($introAnswer.Length -ne 0)

@@ -62,7 +62,13 @@
 
 ## <span id="前言">一、前言</span>
 
+> 当前总行数：367（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 - 这个自述文件说明三个 MacOS `.command` 脚本：拆分、合并工具包位于本目录，MD5 工具包与分卷测试样本集中在仓库根目录的 [Release](../../Release/README.md)。下文命令均以本 `README.md` 所在目录为基准。
+
+---
+
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">二、脚本总览 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
   ```text
   【MacOS】✂️源文件压缩拆分➤子卷.command
@@ -78,6 +84,16 @@
   | [libiPhone-lib 分卷样本](../../Release/libiPhone-lib/) | `../../Release/libiPhone-lib/`，包含 `libiPhone-lib.a@001of004` 至 `libiPhone-lib.a@004of004` 四个二进制分卷。 |
 
 - 合并该样本时，目标目录选择 `../../Release/`，脚本扫描其一级子目录 `libiPhone-lib/`，输出为 `../../Release/libiPhone-lib.a`；合并后在删除提示处直接回车，保留测试分卷。样本不含 Windows `JobsSplit-1` 的 `manifest.json`，应交给 Windows 子卷合并入口的默认原始卷模式，不使用 `-LegacyManifest`。
+
+| 脚本 | 作用 | 是否需要 Homebrew | 是否需要 fzf | 主要输出 |
+|---|---|---|---|---|
+| `【MacOS】✂️源文件压缩拆分➤子卷.command` | 单文件或目录勾选拆分 | 不需要 | 必需，用于上限及目录多选 | 经 SHA-256 验证的新子卷目录 |
+| `【MacOS】🧩子卷➤合而为一源文件.command` | 平铺、分卷目录或父目录按组还原 | 不需要 | 必需，用于明确勾选分卷组 | 经流摘要验证的完整文件 |
+| `【MacOS】🧬MD5.command` | 计算文件 MD5 | 不需要 | 不需要 | MD5 字符串 |
+
+---
+
+## <span id="jobs-toc-heading-3" data-jobs-toc="v2">三、工作流程 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 这三个脚本是一组本地文件处理工具，主要用于：
 
@@ -98,20 +114,6 @@
 - 两套命名入口与 `WindowsOS_11/split.command`、`merge.command` 分别保持相同源码，均可单文件独立运行；标题和日志按自身文件名生成。
 
 - 流程图可以复制到 [**ProcessOn**](https://www.processon.com/) 或支持 Mermaid 的 Markdown 工具中查看。
-
----
-
-## <span id="jobs-toc-heading-2" data-jobs-toc="v2">二、脚本总览 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
-
-| 脚本 | 作用 | 是否需要 Homebrew | 是否需要 fzf | 主要输出 |
-|---|---|---|---|---|
-| `【MacOS】✂️源文件压缩拆分➤子卷.command` | 单文件或目录勾选拆分 | 不需要 | 必需，用于上限及目录多选 | 经 SHA-256 验证的新子卷目录 |
-| `【MacOS】🧩子卷➤合而为一源文件.command` | 平铺、分卷目录或父目录按组还原 | 不需要 | 必需，用于明确勾选分卷组 | 经流摘要验证的完整文件 |
-| `【MacOS】🧬MD5.command` | 计算文件 MD5 | 不需要 | 不需要 | MD5 字符串 |
-
----
-
-## <span id="jobs-toc-heading-3" data-jobs-toc="v2">三、工作流程 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 ### <span id="jobs-toc-heading-4" data-jobs-toc="v2">3.1、赋予执行权限 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 

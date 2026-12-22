@@ -769,6 +769,8 @@ jobs_terminal_style_bootstrap() {
        env | LC_ALL=C grep -qiE '^(SOURCETREE|SOURCE_TREE)'; then
         return 0
     fi
+    # Apple 终端支持 ANSI 文字颜色，跳过可能失答并吞掉按键的调色板查询。
+    [ "${TERM_PROGRAM:-}" = Apple_Terminal ] && return 0
     case ${JOBS_TERMINAL_STYLE_OWNER:-} in
         ''|*[!0-9]*) ;;
         *)
@@ -1930,7 +1932,7 @@ require_clone_confirmation() {
         fi
 
         warn_echo "输入内容无法识别，脚本不会继续。"
-        jobs_prompt_output warm_echo "直接按 [Enter] 确认，输入 r 重新选择目录，输入 q 取消。"
+        jobs_prompt_output --question warm_echo "直接按 [Enter] 确认，输入 r 重新选择目录，输入 q 取消。"
         continue
         ;;
     esac
@@ -2766,7 +2768,7 @@ choose_download_dir_manually() {
 
     if ! looks_like_path_input "$value"; then
       warn_echo "输入内容不像本地路径：$value"
-      jobs_prompt_output warm_echo "请拖入/输入本地目录。若要使用桌面目录，请输入一个空格后按 Enter。"
+      jobs_prompt_output --question warm_echo "请拖入/输入本地目录。若要使用桌面目录，请输入一个空格后按 Enter。"
       continue
     fi
 

@@ -32,9 +32,11 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-`【MacOS】JobsKeyboardRecorder.command` 用于记录当前登录会话中、按键事件携带的可见文字。入口使用系统自带的 [**zsh**](https://www.zsh.org/)，内嵌 [**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) 源码，运行时在本机编译为 [**macOS**](https://www.apple.com/macos/) 原生菜单栏 App。当前内嵌程序版本为 `1.7.0`。
+> 当前总行数：171（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
-启动需要两次回车确认及手动授予输入监控权限。终端出现 **“记录器已成功启动，请保持此终端运行”** 后，启动脚本会持续等待本次会话。**只有程序主动运行期间才允许创建或重建下载目录中的 `JobsKeyboardRecorder`；关闭启动终端、按 `Ctrl+C`，或启动脚本正常、异常退出后，记录随之停止。**
+`【MacOS】JobsKeyboardRecorder.command` 用于记录当前登录会话中、按键事件携带的可见文字。
+
+## 一、<span id="capabilities">功能与边界</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 | 操作 | 执行方式 | 完成标志 |
 | --- | --- | --- |
@@ -42,7 +44,7 @@
 | 在启动终端停止 | 按 `Ctrl+C`，或关闭启动终端 | 记录停止，菜单栏记录状态消失 |
 | 从菜单或其它终端停止 | 菜单栏选择“停止并保存”，或另开终端输入 `stop` 后回车 | `stop` 显示“■ 已停止并保存。”；启动脚本随后结束 |
 
-记录是本地 UTF-8 纯文本，可能包含其它应用中的私人文字。仅在有权记录的会话中使用；它保存输入过程中的字符，不负责恢复编辑后的最终文稿。
+
 
 - [功能与边界](#capabilities)
 - [环境与运行方式](#requirements)
@@ -53,8 +55,6 @@
 - [执行流程](#flow)
 - [常见问题与清理](#faq)
 - [验证说明](#verification)
-
-## 一、<span id="capabilities">功能与边界</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 | 项目 | 实际行为 |
 | --- | --- |
@@ -112,6 +112,10 @@ xcode-select --install
 对外仅提供两个入口：无参数启动，以及 `stop` 停止。没有 `--help`、`--version`、`--self-test` 或卸载参数；源码中原生辅助程序的内部接口不属于 `.command` 使用参数。
 
 ## 三、<span id="startup">启动确认与权限</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+入口使用系统自带的 [**zsh**](https://www.zsh.org/)，内嵌 [**Objective-C**](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html) 源码，运行时在本机编译为 [**macOS**](https://www.apple.com/macos/) 原生菜单栏 App。当前内嵌程序版本为 `1.7.0`。
+
+启动需要两次回车确认及手动授予输入监控权限。终端出现 **“记录器已成功启动，请保持此终端运行”** 后，启动脚本会持续等待本次会话。**只有程序主动运行期间才允许创建或重建下载目录中的 `JobsKeyboardRecorder`；关闭启动终端、按 `Ctrl+C`，或启动脚本正常、异常退出后，记录随之停止。**
 
 ### <span id="jobs-toc-heading-7" data-jobs-toc="v2">3.1、两次回车各自负责什么 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
@@ -174,6 +178,8 @@ stop
 停止时只同步并关闭已打开的文件句柄，不重新打开或重建被删除的记录路径。注销或重启后不会自动再次启动；已有历史记录、缓存和 `stop` 命令保留。
 
 ## 五、<span id="records">记录文件与编号</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+记录是本地 UTF-8 纯文本，可能包含其它应用中的私人文字。仅在有权记录的会话中使用；它保存输入过程中的字符，不负责恢复编辑后的最终文稿。
 
 固定保存到当前用户的 **下载目录（`Downloads`）**，不是文稿目录，也不在脚本旁边。入口没有自定义输出目录参数。
 

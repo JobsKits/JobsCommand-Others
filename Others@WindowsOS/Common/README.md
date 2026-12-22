@@ -18,6 +18,8 @@
 
 ## 🔥 <span id="前言">前言</span>
 
+> 当前总行数：11（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 本目录保存各功能共用的 [`JobsTools.ps1`](./JobsTools.ps1/JobsTools.ps1)，由相邻功能目录中的入口按脚本位置加载。返回 [WindowsOS 总览](../README.md)。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、职责与依赖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
@@ -32,6 +34,6 @@
 
 ## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、维护与验证 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-配套 [隔离回归](../Tests/README.md) 检查公共文件操作和全部入口的 `-Check`。修改模块或移动专属文件后，同步核对入口加载路径、内部资源路径与实际功能说明。加载与只读检查不代表真实外部工具或桌面业务已验收。
+修改模块或移动专属文件后，同步核对入口加载路径、内部资源路径与实际功能说明。加载与只读检查不代表真实外部工具或桌面业务已验收。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

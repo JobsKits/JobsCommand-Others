@@ -44,6 +44,8 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
+> 当前总行数：156（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 交互终端的首屏自述使用绿色，直接按回车继续。输入文字或空格后会重新提示，按 `Ctrl+C` 或结束输入可取消。业务选项和危险操作另行确认。无颜色终端使用纯文本。
 
 本仓提供本地服务、文件处理、权限与开发辅助工具。macOS 与 Windows 各有对应入口，先按任务选择具体功能，再核对该脚本的输入、产物和作用范围。
@@ -280,7 +282,6 @@ Others@MacOS/
 
 - 输入或拖入 Markdown 文件或目录，递归读取文件中的各张图。来源留空、路径无效或整批未找到图时会重新询问，按 Ctrl+C 可停止。
 - 输入或拖入输出文件夹，回车使用系统桌面。选择格式、倍率和主题后确认导出。单个文件直接保存，多个文件放入同一个新建的 `Mermaid 导出` 子文件夹，重名自动编号。
-- 在仓库根目录运行 `node --test Tests/MermaidExporter.test.cjs` 验证双端输入、递归和重名保护。设置环境变量 `JOBS_MERMAID_RENDER_TEST=1` 可同时验证真实渲染，需要本地浏览器和渲染依赖，首次会按需下载。
 - 两端均提供独立工具包，详情见 [MacOS 操作说明](<./Others@MacOS/【MacOS】导出Mermaid图.command/README.md>) 和 [WindowsOS 操作说明](<./Others@WindowsOS/【WindowsOS】导出Mermaid图.ps1/README.md>)。
 
 ### <span id="jobs-toc-heading-26" data-jobs-toc="v2">[【MacOS】静态网页截全图.command](<./Others@MacOS/【MacOS】静态网页截全图.command/【MacOS】静态网页截全图.command>)</span><!-- jobs-toc:heading-end -->

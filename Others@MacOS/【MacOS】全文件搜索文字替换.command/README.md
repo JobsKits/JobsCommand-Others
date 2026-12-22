@@ -21,9 +21,7 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
-- 采用 Shell 脚本的原因：Shell 来自 [**macOS**](https://www.apple.com/macos/) 原生系统底层，虽然写法相对繁琐冗杂，但执行效率高，并且不需要额外介入 [**Ruby**](https://www.ruby-lang.org)、[**Python**](https://www.python.org) 等第三方运行环境，因此具备更好的移植性。
-
-> 当前总行数：
+> 当前总行数：46（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 - 🔧**工欲善其事必先利其器**
 
@@ -31,15 +29,9 @@
 
 - ✝️ **面向信仰编程**
 
-- 🔔 **温馨提示**：双击脚本后先打印内置用途说明并等待回车；输入结束或没有交互终端时取消，不执行替换。
-
-- 脚本日志默认写入：
-
-  ```shell
-  系统临时目录 / 【MacOS】全文件搜索文字替换.log.随机编号
-  ```
-
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、🎯 脚本定位 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+
+- 采用 Shell 脚本的原因：Shell 来自 [**macOS**](https://www.apple.com/macos/) 原生系统底层，虽然写法相对繁琐冗杂，但执行效率高，并且不需要额外介入 [**Ruby**](https://www.ruby-lang.org)、[**Python**](https://www.python.org) 等第三方运行环境，因此具备更好的移植性。
 
 **文件 / 目录文本搜索替换脚本**
 
@@ -55,6 +47,14 @@
 | 执行结果 | 显示成功替换文件数和失败数；先在同目录临时副本写入，成功后替换原文件；备份、读取、写入或改名失败返回非零，不显示整体处理完成；已成功的其它文件不自动回滚 |
 
 ## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、🧩 适用场景 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+
+- 🔔 **温馨提示**：双击脚本后先打印内置用途说明并等待回车；输入结束或没有交互终端时取消，不执行替换。
+
+- 脚本日志默认写入：
+
+  ```shell
+  系统临时目录 / 【MacOS】全文件搜索文字替换.log.随机编号
+  ```
 
 - 批量替换项目中的旧字符串。
 - 只想做字面量替换，不想写正则。
@@ -106,7 +106,7 @@ graph TD
 系统临时目录 / 【MacOS】全文件搜索文字替换.log.随机编号
 ```
 
-确认运行后才创建私有日志，终端会打印本次的具体路径，重复运行使用不同文件。隔离回归位于上级工作区的 `Tests/test_text_replacement.py`，只使用临时文件和替身命令；不以真实项目批量替换作为测试。
+确认运行后才创建私有日志，终端会打印本次的具体路径，重复运行使用不同文件。
 
 **终端配色保护：** 独立运行时，在支持完整保存与恢复配色的交互终端中临时使用黑底白字及统一强调色；正常结束、失败或可捕获中断后恢复进入前的配色，不修改终端全局偏好或 Shell 启动配置。不支持完整保护、无交互终端、`NO_COLOR`、既有纯文本模式和 Sourcetree 场景不切换配色，并沿用纯文本输出约定。强制终止（如 `kill -9`）无法由脚本自身保证恢复，请使用运行时显示的独立恢复入口。
 

@@ -37,6 +37,8 @@
 
 ## 🔥 <span id="前言">前言</span>
 
+> 当前总行数：80（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 本目录提供与原脚本功能对应的[**Windows**](https://www.microsoft.com/windows)入口，按当前平台的工具、权限和服务方式执行。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、运行方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
@@ -63,7 +65,6 @@ Others@WindowsOS/
 ├── 【WindowsOS】Mock服务.ps1/  # 同时包含 MockServer.ps1
 ├── 【WindowsOS】JobsKeyboardRecorder.ps1/  # 同时包含 KeyboardRecorder.cs
 ├── 其它同名功能目录/
-├── Tests/
 └── README.md
 ```
 
@@ -202,7 +203,5 @@ MacOS 有 24 个入口，Windows 提供 18 个入口。Xcode编译耗时、iOS F
 来源：[Caddy CLI](https://caddyserver.com/docs/command-line)、[Stirling Docker安装](https://docs.stirlingpdf.com/Server/Install/Docker/)、[Windows任务注册](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask)。
 
 已进行PowerShell解析/BOM检查、只读入口检查，以及临时文件中的隔离验证；这些结果不代表Windows PowerShell 5.1实机、安装器、WSL2、数据库或服务已实际验收。未运行真实安装、升级、系统配置、服务启动、数据库重置或文件清理。
-
-持续回归入口与范围见 [文件工具隔离测试](./Tests/README.md)。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

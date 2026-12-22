@@ -31,7 +31,6 @@
     "Others@WindowsOS/README.md",
     "Others@MacOS/【MacOS】Xcode编译耗时菜单栏.command/README.md",
     "Others@MacOS/【MacOS】Jobs计划任务.command/Scripts/README.md",
-    "Others@WindowsOS/Tests/README.md",
     "Others@WindowsOS/【WindowsOS】Caddy本地域名映射.ps1/README.md",
     "Others@WindowsOS/【WindowsOS】JobsKeyboardRecorder.ps1/README.md",
     "Others@WindowsOS/【WindowsOS】Jobs计划任务.ps1/README.md",
@@ -50,14 +49,12 @@
     "Others@WindowsOS/【WindowsOS】软件包安装升级.ps1/README.md",
     "Others@WindowsOS/【WindowsOS】导出Mermaid图.ps1/README.md",
     "Others@WindowsOS/【WindowsOS】静态网页截全图.ps1/README.md",
-    "Others@WindowsOS/Tests/FileVolumes.Tests.ps1/README.md",
-    "Others@WindowsOS/Tests/Regression.ps1/README.md",
     "Others@WindowsOS/【WindowsOS】Mock服务.ps1/MockServer.ps1/README.md",
     "Others@MacOS/【MacOS】连接时间胶囊.command/README.md",
     "Others@MacOS/【MacOS】🧬MD5.command/README.md",
-    "Others@WindowsOS/【WindowsOS】Common/FileVolumeWorkflow.ps1/README.md",
-    "Others@WindowsOS/【WindowsOS】Common/FileVolumes.ps1/README.md",
-    "Others@WindowsOS/【WindowsOS】Common/JobsTools.ps1/README.md",
-    "Others@WindowsOS/【WindowsOS】Common/README.md"
+    "Others@WindowsOS/Common/FileVolumeWorkflow.ps1/README.md",
+    "Others@WindowsOS/Common/FileVolumes.ps1/README.md",
+    "Others@WindowsOS/Common/JobsTools.ps1/README.md",
+    "Others@WindowsOS/Common/README.md"
   ]
 }

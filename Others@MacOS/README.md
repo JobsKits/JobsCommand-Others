@@ -16,6 +16,8 @@
 
 ## 🔥 <span id="前言">前言</span>
 
+> 当前总行数：8（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 本目录提供[**macOS**](https://www.apple.com/macos/)脚本包、配套文档、资源及分类链接。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、目录用途 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->

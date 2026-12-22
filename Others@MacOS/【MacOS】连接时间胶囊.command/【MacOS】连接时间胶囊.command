@@ -31,7 +31,9 @@ SHARE_ROOT=''
 
 # 判断当前输出是否支持终端颜色。
 supports_color() {
-    [[ -t 1 && -n "${TERM:-}" && "${TERM:-}" != dumb && -z "${NO_COLOR+x}" ]]
+    [[ -t 1 && -n "${TERM:-}" && "${TERM:-}" != dumb && -z "${NO_COLOR+x}" &&
+       ${PLAIN_OUTPUT:-0} != 1 && ${IS_SOURCETREE_RUNTIME:-0} != 1 ]] &&
+        ! /usr/bin/env | LC_ALL=C /usr/bin/grep -iE '^(SOURCETREE|SOURCE_TREE)' >/dev/null
 }
 # 先展示用途，再等待交互终端确认。
 show_script_intro_and_wait() {
@@ -56,7 +58,13 @@ show_script_intro_and_wait() {
         return 2
     fi
     while true; do
-        printf '%s' '直接按回车继续，Ctrl+C 取消：'
+        if [[ -t 0 && -t 1 && -n "${TERM:-}" && "$TERM" != dumb && -z "${NO_COLOR+x}" &&
+              "${PLAIN_OUTPUT:-0}" != 1 && "${JOBS_PLAIN_OUTPUT:-0}" != 1 && "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]] &&
+           ! /usr/bin/env | LC_ALL=C /usr/bin/grep -iE '^(SOURCETREE|SOURCE_TREE)' >/dev/null; then
+          printf '\033[1;31m%s\033[0m' '直接按回车继续，Ctrl+C 取消：'
+        else
+          printf '%s' '直接按回车继续，Ctrl+C 取消：'
+        fi
         IFS= read -r answer || return 130
         [[ -z "$answer" ]] && break
     done
@@ -90,7 +98,8 @@ log_message() {
     if supports_color && [[ "$message" =~ '退出码：(-?[0-9]+)' ]]; then
         local number="$match[1]" shade=$'\033[1;31m'
         [[ "$number" != 0 ]] || shade=$'\033[1;32m'
-        printf '%s%s\n' "${message/退出码：$number/退出码：$shade$number$'\033[0m'}" "$green_suffix" || return 1
+        local restore_style=$'\033[0m'
+        printf '%s%s\n' "${message/退出码：$number/退出码：$shade$number$restore_style}" "$green_suffix" || return 1
     elif [[ -n "$green_suffix" ]] && supports_color; then
         printf '%s\033[32m%s\033[0m\n' "$message" "$green_suffix" || return 1
     elif supports_color && [[ "$message" == *"$SERVER_URL"* ]]; then

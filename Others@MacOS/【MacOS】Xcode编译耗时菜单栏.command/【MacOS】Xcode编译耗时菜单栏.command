@@ -506,6 +506,8 @@ jobs_terminal_style_bootstrap() {
        env | LC_ALL=C grep -qiE '^(SOURCETREE|SOURCE_TREE)'; then
         return 0
     fi
+    # Apple 终端支持 ANSI 文字颜色，跳过可能失答并吞掉按键的调色板查询。
+    [ "${TERM_PROGRAM:-}" = Apple_Terminal ] && return 0
     case ${JOBS_TERMINAL_STYLE_OWNER:-} in
         ''|*[!0-9]*) ;;
         *)
@@ -3289,7 +3291,7 @@ ask_refresh_system_ui_if_needed() {
   echo ""
   warn_echo "如果右上角仍看不到 ⏱XBT，可以刷新 macOS 菜单栏 SystemUIServer。"
   gray_echo "这个动作会让右上角菜单栏图标短暂消失并自动恢复，不会重启电脑。"
-  jobs_prompt_output gray_echo "默认不执行；只有输入全大写 YES（区分大小写） 后回车才刷新。"
+  jobs_prompt_output --question gray_echo "默认不执行；只有输入全大写 YES（区分大小写） 后回车才刷新。"
   local input=""
   IFS= read -r "input?$(jobs_prompt_render "➤ 是否刷新菜单栏？输入全大写 YES（区分大小写） 执行，其它输入跳过：")" input
   if [[ "$input" == "YES" ]]; then

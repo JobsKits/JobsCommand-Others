@@ -7,6 +7,7 @@
 <details>
 <summary>📚 目录（点击展开 / 收起）</summary>
 
+- [🔥 前言](#jobs-toc-heading-1)
 - [一、使用方式](#usage)
 - [二、连接行为与日志](#behavior)
   - [2.1、既有配置下的工作盘连接](#managed-work-volumes)
@@ -17,6 +18,10 @@
 <!-- jobs-toc:end -->
 
 ---
+
+## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 前言</span><!-- jobs-toc:heading-end -->
+
+> 当前总行数：39（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 在 [**MacOS**](https://www.apple.com/macos/) 上双击桌面的 `【MacOS】连接时间胶囊.command的替身`，先看终端自述，再直接按回车，交由访达打开时间胶囊的 Data 共享（`smb://AirPort.local/Data`）。存在本人既有迁移配置时，还会验证共享身份、维护稳定的 Data 入口并装载缓存工作卷。
 

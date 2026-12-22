@@ -769,6 +769,8 @@ jobs_terminal_style_bootstrap() {
        env | LC_ALL=C grep -qiE '^(SOURCETREE|SOURCE_TREE)'; then
         return 0
     fi
+    # Apple 终端支持 ANSI 文字颜色，跳过可能失答并吞掉按键的调色板查询。
+    [ "${TERM_PROGRAM:-}" = Apple_Terminal ] && return 0
     case ${JOBS_TERMINAL_STYLE_OWNER:-} in
         ''|*[!0-9]*) ;;
         *)
@@ -1703,7 +1705,7 @@ maybe_stop_only_after_cleanup() {
 
   echo ""
   note_echo "旧后台映射已关闭。"
-  jobs_prompt_output echo "👉 直接按 [Enter]：继续创建新的映射"
+  jobs_prompt_output --question echo "👉 直接按 [Enter]：继续创建新的映射"
   jobs_prompt_output --question echo "👉 输入 q 后回车：只关闭旧映射并退出"
   local choice
   IFS= read -r choice
@@ -1797,7 +1799,7 @@ install_homebrew() {
   inject_shellenv_block "$profile_file" "homebrew_env" "$shellenv_cmd"
 
   info_echo "Homebrew 已安装。是否升级？"
-  jobs_prompt_output echo "👉 直接按 [Enter]：跳过升级"
+  jobs_prompt_output --question echo "👉 直接按 [Enter]：跳过升级"
   jobs_prompt_output --question echo "👉 输入任意字符后回车：执行升级"
   local confirm
   IFS= read -r confirm
@@ -1832,7 +1834,7 @@ install_caddy() {
   caddy version 2>&1 | jobs_prompt_tee "$LOG_FILE"
 
   info_echo "Caddy 已安装。是否升级？"
-  jobs_prompt_output echo "👉 直接按 [Enter]：跳过升级"
+  jobs_prompt_output --question echo "👉 直接按 [Enter]：跳过升级"
   jobs_prompt_output --question echo "👉 输入任意字符后回车：执行升级"
   local confirm
   IFS= read -r confirm

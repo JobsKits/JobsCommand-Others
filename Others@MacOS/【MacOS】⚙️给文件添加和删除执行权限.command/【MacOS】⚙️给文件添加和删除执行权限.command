@@ -10,6 +10,11 @@
 jobs_terminal_style_run() {
     # 无法可靠保存原色时，沿用脚本已有的纯文本约定。
     jobs_terminal_style_plain() {
+        # 不能切换调色板时，仅为交互自述保留 ANSI。
+        if [[ -t 1 && -z "${NO_COLOR+x}" && "${PLAIN_OUTPUT:-0}" != 1 && -n "${TERM:-}" && "$TERM" != dumb ]] &&
+           (( $(/usr/bin/tput colors 2>/dev/null || echo 0) >= 8 )); then
+            export JOBS_INTRO_ANSI=1
+        fi
         PLAIN_OUTPUT=1
         NO_COLOR=1
         FORCE_COLOR=0
@@ -506,6 +511,8 @@ jobs_terminal_style_bootstrap() {
        env | LC_ALL=C grep -qiE '^(SOURCETREE|SOURCE_TREE)'; then
         return 0
     fi
+    # Apple 终端支持 ANSI 文字颜色，跳过可能失答并吞掉按键的调色板查询。
+    [ "${TERM_PROGRAM:-}" = Apple_Terminal ] && return 0
     case ${JOBS_TERMINAL_STYLE_OWNER:-} in
         ''|*[!0-9]*) ;;
         *)
@@ -856,7 +863,7 @@ jobs_prompt_tee() {
 
 jobs_intro_style() {
   local intro_color=0
-  if [[ -t 1 ]] && jobs_prompt_color_ready; then
+  if [[ -t 1 && "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]] && { jobs_prompt_color_ready || [[ "${JOBS_INTRO_ANSI:-0}" == 1 ]]; }; then
     intro_color=1
   fi
   /usr/bin/awk -v color="$intro_color" '
@@ -1004,10 +1011,15 @@ run_main_business_flow() {
     }
   while true; do
     result=0
-    choice="$(printf '%s\n' '取消本轮' '添加执行权限' '删除执行权限' |
+    choice="$(printf '%s\n' '添加执行权限' '删除执行权限' |
       /usr/bin/env -u FZF_DEFAULT_OPTS -u FZF_DEFAULT_OPTS_FILE -u FZF_DEFAULT_COMMAND \
-        "$selector" --no-multi --layout=reverse --header='↑／↓选择，回车确认，←／Esc／Ctrl+C 取消' \
-        --bind='up:up,down:down,left:abort,tab:down,shift-tab:up')" || result=$?
+        "$selector" --no-multi --layout=reverse --header='↑／↓选择，回车确认，← 返回自述，Esc／Ctrl+C 取消' \
+        --expect=left --bind='up:up,down:down,tab:down,shift-tab:up')" || result=$?
+    if [[ "$choice" == left || "$choice" == left$'\n'* ]]; then
+      show_script_intro_and_wait || return $?
+      continue
+    fi
+    choice="${choice#$'\n'}"
     case "$result" in
       0) ;;
       1|130) return 130 ;;
@@ -1016,7 +1028,7 @@ run_main_business_flow() {
     case "$choice" in
       '添加执行权限') mode='+x' ;;
       '删除执行权限') mode='-x' ;;
-      '取消本轮'|'') return 130 ;;
+      '') return 130 ;;
       *) error_echo '选择器返回了无效操作。'; return 1 ;;
     esac
 

@@ -53,7 +53,7 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
-> 当前总行数：612
+> 当前总行数：309（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 - 🔧 **工欲善其事必先利其器**
 
@@ -63,35 +63,13 @@
 
 - 这个项目对应 `【MacOS】Mock.command`，用于在 **MacOS** 上快速启动一个本地 JSON 接口服务。
 
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、🎯 项目定位 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+
 - 脚本底层使用的是 Python 自带的 HTTP 服务能力：
 
   ```shell
   python3 -m http.server 8080 --bind 127.0.0.1
   ```
-
-- 但它不是只执行一条命令这么简单。脚本还额外做了：
-
-  * 检查并接入 [**Homebrew**](https://brew.sh/)
-  * 检查并安装 / 升级 `python3`
-  * 检查并安装 / 升级 `fzf`
-  * 后台启动本地 HTTP 服务
-  * 记录 PID，支持 `start` / `stop` / `status` / `restart`
-  * 优先扫描 `jsons/` 目录下的 `.json` 文件
-  * 使用 `fzf` 交互选择 JSON 文件
-  * 对中文、空格等路径自动做 URL 编码
-  * 自动打开浏览器访问选中的 JSON 地址
-
-- 默认服务地址：
-
-  ```url
-  http://127.0.0.1:8080
-  ```
-
-- 默认只绑定本机回环地址 `127.0.0.1`，这比直接暴露到局域网更安全。真机设备想访问时，需要额外处理 Mac 局域网 IP、端口、防火墙和服务绑定地址。
-
----
-
-## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、🎯 项目定位 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 `JobsMockData` 的目标很明确：**把一堆本地 JSON 文件变成本地可请求的 HTTP 接口**。
 
@@ -363,6 +341,28 @@ let url = URL(string: "http://localhost:8080/jsons/users.json")!
 ---
 
 ## <span id="jobs-toc-heading-14" data-jobs-toc="v2">六、🧩 脚本能力说明 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+
+- 但它不是只执行一条命令这么简单。脚本还额外做了：
+
+  * 检查并接入 [**Homebrew**](https://brew.sh/)
+  * 检查并安装 / 升级 `python3`
+  * 检查并安装 / 升级 `fzf`
+  * 后台启动本地 HTTP 服务
+  * 记录 PID，支持 `start` / `stop` / `status` / `restart`
+  * 优先扫描 `jsons/` 目录下的 `.json` 文件
+  * 使用 `fzf` 交互选择 JSON 文件
+  * 对中文、空格等路径自动做 URL 编码
+  * 自动打开浏览器访问选中的 JSON 地址
+
+- 默认服务地址：
+
+  ```url
+  http://127.0.0.1:8080
+  ```
+
+- 默认只绑定本机回环地址 `127.0.0.1`，这比直接暴露到局域网更安全。真机设备想访问时，需要额外处理 Mac 局域网 IP、端口、防火墙和服务绑定地址。
+
+---
 
 ### <span id="jobs-toc-heading-15" data-jobs-toc="v2">6.1、MacOS 限制 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 

@@ -1,3 +1,4 @@
+# JobsCommand@Others 下各工具共用这些规则，避免把本机开发状态和可重新生成的文件提交到仓库。
 # Swift Package Manager / Xcode 本地构建与用户状态
 .build/
 .swiftpm/
