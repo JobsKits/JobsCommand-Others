@@ -15,6 +15,9 @@ Build/
 dist/
 work/
 
+# Quicktype 单页构建依赖由锁文件恢复。
+/Release/JobsQuicktype.mjs/node_modules/
+
 # 编译中间文件
 *.o
 *.obj

@@ -1,4 +1,4 @@
-# 分卷测试资源与 MD5 工具
+# Quicktype 网页、分卷测试资源与 MD5 工具
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
@@ -19,14 +19,15 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：15（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：16（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
-本目录集中保存 MD5 工具包与共享分卷测试样本。返回[仓库总览](../README.md)；拆分、合并工具的完整说明见 [MacOS 文件子卷工具](<../Others@MacOS/【MacOS】文件分拆（合并）测试. command/README.md>)。
+本目录集中保存 Quicktype 网页源码、MD5 工具包与共享分卷测试样本。返回[仓库总览](../README.md)；拆分、合并工具的完整说明见 [MacOS 文件子卷工具](<../Others@MacOS/【MacOS】文件分拆（合并）测试. command/README.md>)。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、目录与用途 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 | 目录 | 内容与用途 |
 |---|---|
+| [JobsQuicktype.mjs](./JobsQuicktype.mjs/README.md) | 一次构建两端共用的本地及 GitHub Pages 网页。日常使用无需构建。 |
 | [【MacOS】🧬MD5.command](<./【MacOS】🧬MD5.command/README.md>) | 包含 macOS MD5 主脚本与配套 README，用于人工核对文件摘要。 |
 | [libiPhone-lib](./libiPhone-lib/) | 包含 `libiPhone-lib.a@001of004` 至 `libiPhone-lib.a@004of004` 四个二进制分卷，用于测试合并。 |
 

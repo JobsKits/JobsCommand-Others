@@ -1,0 +1,69 @@
+<!doctype html><!-- JobsQuicktype:v1 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>JobsQuicktype · JSON</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="open" viewBox="0 0 24 24"><path d="M3 17V5h7l3 3h7v3M3 19l3-8h16l-3 8Z"/></symbol>
+  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="saveIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+</svg>
+<header>
+  <h1><svg class="brand" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11"/><path d="m13 13-7 7 7 7m14-14 7 7-7 7m-4-19-6 24"/></svg>JobsQuicktype</h1>
+  <span class="privacy"><svg><use href="#lock"/></svg><span data-i="private"></span></span>
+</header>
+<main>
+  <div class="config">
+    <label><span data-i="target"></span>
+      <select id="lang">
+        <option value="swift">Swift</option><option value="dart">Dart</option>
+        <option value="objc">Objective-C</option><option value="typescript">TypeScript</option>
+        <option value="kotlin">Kotlin</option><option value="java">Java</option>
+        <option value="go">Go</option><option value="python">Python</option>
+        <option value="rust">Rust</option><option value="csharp">C#</option>
+        <option value="schema">JSON Schema</option>
+      </select>
+    </label>
+    <label><span data-i="name"></span><input id="name" type="text" value="Album" maxlength="80" autocomplete="off" spellcheck="false"></label>
+    <label id="only"><input id="types" type="checkbox"><span data-i="only"></span></label>
+  </div>
+  <div class="workspace">
+    <section id="left">
+      <div class="toolbar">
+        <h2><b>{ }</b> JSON</h2>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <button id="import"><svg><use href="#open"/></svg><span data-i="import"></span></button>
+        <button id="format" data-i="format"></button>
+        <button id="clear" data-i="clear"></button>
+      </div>
+      <div class="edit">
+        <pre id="numbers" aria-hidden="true"></pre>
+        <textarea id="json" spellcheck="false" aria-label="JSON" autocorrect="off" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+      </div>
+      <div class="foot"><span id="inputInfo"></span><button id="sample" data-i="sample"></button></div>
+    </section>
+    <section id="right">
+      <div class="toolbar">
+        <select id="files" hidden></select><h2 id="filename"></h2>
+        <button id="copy" disabled><svg><use href="#copyIcon"/></svg><span data-i="copy"></span></button>
+        <button id="download" class="primary" disabled><svg><use href="#saveIcon"/></svg><span data-i="save"></span></button>
+      </div>
+      <div id="view" tabindex="0"><pre id="code"></pre><p id="hint"></p></div>
+      <div class="foot"><span id="status" role="status"></span><span id="length"></span></div>
+    </section>
+  </div>
+</main>
+<footer><span>quicktype-core 27.0.0</span><button id="license" data-i="license"></button></footer>
+<dialog id="notices"><form method="dialog"><strong data-i="license"></strong><button autofocus data-i="close"></button></form><pre>@@NOTICES@@</pre></dialog>
+<script id="engine" type="application/octet-stream">@@ENGINE@@</script>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+:root {
+  --page:#f3f5f9; --paper:#fff; --ink:#192737; --sub:#53647a; --faint:#62728a;
+  --line:#d6dfeb; --rule:#e6ebf2; --brand:#344bc7; --soft:#edf1ff;
+  --ok:#147855; --alert:#b52d34; --str:#9d3825; --num:#2852ab; --key:#743da4;
+  --mono:14px/1.7 "SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  color-scheme:light dark; font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--page); caret-color:var(--brand); scrollbar-color:var(--line) transparent;
+}
+@media(prefers-color-scheme:dark) {
+  :root {--page:#11161e;--paper:#1a212c;--ink:#eef3fc;--sub:#b5c1d5;--faint:#95a7bf;
+    --line:#39465a;--rule:#313c4e;--brand:#afbbff;--soft:#28385a;--ok:#60dfb7;
+    --alert:#ffa4a4;--str:#ffc29c;--num:#96c4ff;--key:#d7acff}
+}
+* {box-sizing:border-box}
+[hidden]{display:none!important}
+::selection {background:#b9cdfa;color:#102032}
+body {margin:auto;display:flex;flex-direction:column;max-width:1920px;height:100vh;height:100dvh;min-height:540px;padding:0 clamp(14px,3vw,56px)}
+h1,h2,p,pre {margin:0}
+header,footer,.toolbar,.config,label,button,h1,h2,.privacy,.foot,form {display:flex;align-items:center}
+header,footer,.foot,form {justify-content:space-between;gap:10px}
+header {min-height:84px}
+h1 {font-size:23px;letter-spacing:-.035em;gap:11px}
+h2 {font-size:15px;gap:8px}
+svg {width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand {width:36px;height:36px;stroke-width:3;stroke:white}
+.brand rect {fill:#384dc5;stroke:none}
+.privacy {color:var(--sub);font-size:13px;gap:6px}
+.privacy svg {color:var(--ok)}
+main {display:flex;flex:1;flex-direction:column;min-height:0}
+.config {gap:18px 26px;flex-wrap:wrap;padding:5px 0 20px}
+label {font-weight:550;font-size:13px;color:var(--sub);gap:10px;min-width:0}
+select,input,button {font:inherit;color:var(--ink);outline-offset:2px;min-width:0}
+select,input[type=text] {background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:0 11px;height:38px;font-size:14px}
+select,input[type=checkbox],button,label:has(input[type=checkbox]) {cursor:pointer}
+select {min-width:147px}
+input[type=text] {width:180px;font-family:Consolas,monospace}
+input[type=checkbox] {accent-color:#384dc5;width:17px;height:17px;margin:0}
+:focus-visible {outline:2px solid var(--brand)}
+button {background:transparent;border:none;border-radius:6px;gap:6px;min-height:34px;padding:0 10px;font-size:13px;font-weight:550}
+button:hover:enabled {background:var(--soft);color:var(--brand)}
+button.primary {background:#354ac2;color:white;padding:0 14px}
+button.primary:hover:enabled {background:#263898;color:white}
+button:disabled {cursor:default;opacity:.48}
+.workspace {flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-height:0}
+section {display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+section.drag {outline:3px dashed var(--brand);outline-offset:-5px}
+.toolbar {padding:11px 14px 11px 20px;gap:4px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.toolbar h2,.toolbar select {margin-right:auto}
+.toolbar select {min-width:0;height:34px;max-width:44%;color:var(--brand)}
+h2 b {font:700 17px monospace;letter-spacing:-.13em;color:var(--brand);margin-right:2px}
+#filename {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:46%;font:600 14px/1.6 Consolas,monospace}
+.edit {display:flex;min-height:0}
+.edit:focus-within,#view:focus-visible {outline:2px solid var(--brand);outline-offset:-2px}
+#numbers,textarea,#code {font:var(--mono);font-variant-ligatures:none;tab-size:2}
+#numbers {overflow:hidden;padding:18px 12px 40px 16px;text-align:right;min-width:45px;color:var(--faint);user-select:none}
+textarea {resize:none;flex:1;min-width:0;background:transparent;color:var(--ink);border:none;padding:18px 14px 18px 5px;outline:none!important}
+textarea::placeholder {color:var(--sub);white-space:normal}
+#view {overflow:auto;position:relative;padding:18px 22px}
+#code {width:max-content;min-width:100%}
+.key {color:var(--key);font-weight:600}
+.str {color:var(--str)}
+.num {color:var(--num)}
+.comment {color:var(--faint)}
+#hint {color:var(--sub);line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
+.foot {border-top:1px solid var(--rule);min-height:42px;padding:3px 18px;flex-wrap:wrap}
+.foot,footer {font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.foot button,footer button {padding:0 5px;color:var(--brand);font-size:inherit}
+#status {display:flex;gap:7px;align-items:center}
+#status::before {content:"";height:7px;width:7px;border-radius:50%;background:currentColor;flex:none}
+[data-state=ok] #status {color:var(--ok)}
+[data-state=bad] :is(#status,#hint) {color:var(--alert)}
+footer {min-height:45px}
+dialog {width:min(720px,95%);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:0 20px 20px}
+dialog::backdrop {background:#16213777}
+dialog pre {white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 monospace}
+form {position:sticky;top:0;background:var(--paper);padding:12px 0;border-bottom:1px solid var(--line)}
+@media(max-width:900px) {
+  .toolbar {padding:9px 10px}
+  button {padding:0 7px}
+  .workspace {gap:10px}
+  .config {gap:12px 16px}
+}
+@media(max-width:760px) {
+  body {height:auto;min-height:100dvh}
+  header {min-height:68px}
+  h1 {font-size:18px;gap:6px}
+  .brand {width:29px;height:29px}
+  .privacy {font-size:11px;max-width:42%}
+  .config {display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding-bottom:13px}
+  .config label:not(#only) {display:grid;gap:6px}
+  .config input[type=text],.config select {width:100%;min-width:0}
+  #only {grid-column:span 2;min-height:26px}
+  .workspace {grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(345px,50dvh))}
+  #view {padding:14px}
+  #numbers {min-width:33px;padding-left:8px;padding-right:8px}
+  textarea {font-size:16px}
+  #numbers {font-size:16px}
+  button {min-height:38px}
+  .foot {min-height:44px;padding:1px 12px}
+  footer {min-height:50px}
+}

@@ -16,7 +16,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：8（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：9（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 本目录提供[**macOS**](https://www.apple.com/macos/)脚本包、配套文档、资源及分类链接。
 
@@ -25,6 +25,8 @@
 本目录按工具包组织功能，每个主实现配有就近说明，分类相对链接复用同一主实现。各包内入口与README保持同层，使用[**macOS**](https://www.apple.com/macos/)的[**Zsh**](https://www.zsh.org/)、[**Homebrew**](https://brew.sh/)与Apple工具链；[根README](../README.md)保留逐入口用途和流程。
 
 ## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、运行与边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+
+[Quicktype 工具包](<./【MacOS】Quicktype.command/README.md>) · [部署](<./【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/README.md>) · [反部署](<./【MacOS】Quicktype.command/【MacOS】Quicktype反部署.command/README.md>)。复制整个部署目录，可用 fzf 选择本地离线安装或 GitHub Pages。
 
 [🧜 导出 Mermaid 图](<./【MacOS】导出Mermaid图.command/README.md>) 支持拖入 Markdown 文件或目录，导出 SVG、高清 PNG 和单页 PDF。输出文件夹默认系统桌面，可输入或拖入其他文件夹。
 

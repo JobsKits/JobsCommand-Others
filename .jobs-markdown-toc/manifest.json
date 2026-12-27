@@ -55,6 +55,14 @@
     "Others@WindowsOS/Common/FileVolumeWorkflow.ps1/README.md",
     "Others@WindowsOS/Common/FileVolumes.ps1/README.md",
     "Others@WindowsOS/Common/JobsTools.ps1/README.md",
-    "Others@WindowsOS/Common/README.md"
+    "Others@WindowsOS/Common/README.md",
+    "Others@MacOS/【MacOS】Quicktype.command/README.md",
+    "Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/README.md",
+    "Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype反部署.command/README.md",
+    "Others@WindowsOS/【WindowsOS】Quicktype.ps1/README.md",
+    "Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/README.md",
+    "Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype反部署.ps1/README.md",
+    "Release/JobsQuicktype.mjs/README.md",
+    ".项目相关报告/Quicktype资产盘点.md"
   ]
 }

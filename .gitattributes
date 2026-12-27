@@ -55,6 +55,22 @@
 "/Others@WindowsOS/Common/FileVolumes.ps1/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/Common/JobsTools.ps1/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/Common/README.md" filter=jobs-markdown-toc
+"/Others@MacOS/【MacOS】Quicktype.command/README.md" filter=jobs-markdown-toc
+"/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/README.md" filter=jobs-markdown-toc
+"/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype反部署.command/README.md" filter=jobs-markdown-toc
+"/Others@WindowsOS/【WindowsOS】Quicktype.ps1/README.md" filter=jobs-markdown-toc
+"/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/README.md" filter=jobs-markdown-toc
+"/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype反部署.ps1/README.md" filter=jobs-markdown-toc
+"/Release/JobsQuicktype.mjs/README.md" filter=jobs-markdown-toc
+"/.项目相关报告/Quicktype资产盘点.md" filter=jobs-markdown-toc
 # jobs-markdown-toc:end
 
 "/Others@WindowsOS/**/*.cmd" text eol=crlf
+
+# Quicktype 网页按 LF 校验，平台脚本使用原生换行。
+"/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/【MacOS】Quicktype部署.command" text eol=lf
+"/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/官网/index.html" text eol=lf
+"/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype反部署.command/【MacOS】Quicktype反部署.command" text eol=lf
+"/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/【WindowsOS】Quicktype部署.ps1" text eol=crlf
+"/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/官网/index.html" text eol=lf
+"/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype反部署.ps1/【WindowsOS】Quicktype反部署.ps1" text eol=crlf
