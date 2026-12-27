@@ -48,7 +48,9 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
-> 当前总行数：176（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：177（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
+[**JobsCommand-Others 官网**](https://jobskits.github.io/JobsCommand-Others/) · [本地打开官网](./.官网/index.html)
 
 交互终端的首屏自述使用绿色，直接按回车继续。输入文字或空格后会重新提示，按 `Ctrl+C` 或结束输入可取消。业务选项和危险操作另行确认。无颜色终端使用纯文本。
 
