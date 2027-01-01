@@ -48,9 +48,11 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
-> 当前总行数：177（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：178（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 [**JobsCommand-Others 官网**](https://jobskits.github.io/JobsCommand-Others/) · [本地打开官网](./.官网/index.html)
+
+Windows 下，下载 Mock 数据以及[本地构建官网](./.github/Pages/Build.mjs)时会检查 Git for Windows，缺失时自动安装，旧版升级至官方稳定版并复检。具体范围见 [Windows 入口](./Others@WindowsOS/README.md)。
 
 交互终端的首屏自述使用绿色，直接按回车继续。输入文字或空格后会重新提示，按 `Ctrl+C` 或结束输入可取消。业务选项和危险操作另行确认。无颜色终端使用纯文本。
 
@@ -115,7 +117,7 @@ Others@MacOS/
 ├── 【MacOS】Mock.command/  # 1 个入口
 ├── 【MacOS】Quicktype.command/
 │   ├── README.md
-│   ├── 【MacOS】Quicktype部署.command/  # 包含官网/index.html
+│   ├── 【MacOS】Quicktype部署.command/  # 包含.官网/index.html
 │   └── 【MacOS】Quicktype反部署.command/  # 可独立撤下网页
 ├── 【MacOS】StirlingPDF.command/  # 1 个入口
 ├── 【MacOS】Xcode编译耗时菜单栏.command/  # 1 个入口

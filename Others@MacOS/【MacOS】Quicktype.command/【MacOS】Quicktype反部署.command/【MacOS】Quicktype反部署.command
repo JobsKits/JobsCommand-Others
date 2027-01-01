@@ -730,7 +730,7 @@ readonly INDEX="$INSTALL_DIR/index.html"
 readonly STATE="$INSTALL_DIR/.jobs-quicktype.sha256"
 readonly MARKER='<!doctype html><!-- JobsQuicktype:v1 -->'
 readonly TASK='反部署'
-readonly SOURCE="$SCRIPT_DIR/官网/index.html"
+readonly SOURCE="$SCRIPT_DIR/.官网/index.html"
 typeset -g LOG_FILE='' WORK='' STAGED='' LOCK_FD='' CHOICE='' ANSWER=''
 typeset -gi LOCAL_ONLY=0 NO_OPEN=0
 # 只在连接到终端时渲染颜色。

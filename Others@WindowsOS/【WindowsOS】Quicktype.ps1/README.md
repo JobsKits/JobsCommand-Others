@@ -31,7 +31,7 @@
 
 ## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、复制到其他电脑 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-复制整个 `【WindowsOS】Quicktype.ps1` 即可带走两个入口。只需部署时，可单独复制 `【WindowsOS】Quicktype部署.ps1` 文件夹，保留里面的 [`官网/index.html`](<./【WindowsOS】Quicktype部署.ps1/官网/index.html>)。反部署目录可以独立使用。
+复制整个 `【WindowsOS】Quicktype.ps1` 即可带走两个入口。只需部署时，可单独复制 `【WindowsOS】Quicktype部署.ps1` 文件夹，保留里面的 [`.官网/index.html`](<./【WindowsOS】Quicktype部署.ps1/.官网/index.html>)。反部署目录可以独立使用。
 
 本地安装默认打开离线网页。发布前核对公开仓库、分支和路径，输入 `YES` 才会提交。反部署保留仓库和其他文件。
 

@@ -39,7 +39,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：91（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：92（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 本目录提供与原脚本功能对应的[**Windows**](https://www.microsoft.com/windows)入口，按当前平台的工具、权限和服务方式执行。
 
@@ -49,7 +49,7 @@
 
 每项功能独占一个文件夹，同名 `.cmd`、`.ps1` 和就近 `README.md` 放在一起；功能专属资源也随该目录保存。[`Common/JobsTools.ps1`](./Common/README.md) 只定义公共与业务函数，各入口按自身路径加载。复制使用时保留本目录中的 `Common/` 与所需功能目录的相邻关系，不能只复制单个入口。状态/备份分别保存在当前用户的本地应用数据目录 `JobsCommandOthers` 或 `JobsSh`；每次运行的状态日志保存于系统临时目录中的独立 `Jobs-*.log` 或 `JobsSh-*.log`，自述确认后显示真实位置。下载前显示来源与目标，URL凭据/查询参数脱敏。
 
-[Quicktype 工具包](<./【WindowsOS】Quicktype.ps1/README.md>)内的部署和反部署目录各自独立，无需 `Common/`。部署时保留 `官网/index.html`，双击入口仅在本次进程使用 `RemoteSigned`。本地安装按空回车确认，远程发布、安装共享工具与反部署要求 `YES`。下面的公共库和 `Bypass` 约定适用于原有工具。
+[Quicktype 工具包](<./【WindowsOS】Quicktype.ps1/README.md>)内的部署和反部署目录各自独立，无需 `Common/`。部署时保留 `.官网/index.html`，双击入口仅在本次进程使用 `RemoteSigned`。本地安装按空回车确认，远程发布、安装共享工具与反部署要求 `YES`。下面的公共库和 `Bypass` 约定适用于原有工具。
 
 CMD 转发关闭继承的延迟展开，保留路径和参数中的 `!`，并为本次 PowerShell 进程指定 `-ExecutionPolicy Bypass`；不持久修改策略，企业组策略仍优先。
 
@@ -70,7 +70,7 @@ Others@WindowsOS/
 ├── 【WindowsOS】JobsKeyboardRecorder.ps1/  # 同时包含 KeyboardRecorder.cs
 ├── 【WindowsOS】Quicktype.ps1/
 │   ├── README.md
-│   ├── 【WindowsOS】Quicktype部署.ps1/  # 包含官网/index.html
+│   ├── 【WindowsOS】Quicktype部署.ps1/  # 包含.官网/index.html
 │   └── 【WindowsOS】Quicktype反部署.ps1/  # 可独立撤下网页
 ├── 其它同名功能目录/
 └── README.md
@@ -124,6 +124,7 @@ Others@WindowsOS/
 
 > **目的：** 下载 Mock 数据。
 
+- 选定父目录后，按 [Git for Windows 官方稳定版](https://github.com/git-for-windows/git/releases/latest)核对实际版本。缺失或损坏时安装，旧版升级，已达标时复用。校验安装器大小与 SHA-256，并在当前进程复检。无法联网查版时仅可告警复用可运行的 Git，安装或复检失败即停止。 `-Check` 仅查询本机命令。
 - 克隆 https://github.com/JobsKits/JobsMockData.git 至选择父目录；已有目录先核对 origin 与工作区干净，再经 YES 执行 pull --ff-only，拒绝覆盖本地修改。
 - [功能说明](<./【WindowsOS】下载Mock数据.ps1/README.md>)；[PowerShell入口](<./【WindowsOS】下载Mock数据.ps1/【WindowsOS】下载Mock数据.ps1>)；只读检查：`& .\【WindowsOS】下载Mock数据.ps1\【WindowsOS】下载Mock数据.ps1 -Check`。
 

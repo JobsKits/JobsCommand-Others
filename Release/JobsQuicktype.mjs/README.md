@@ -25,7 +25,7 @@
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、从 JSON 生成模型 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-打开 `官网/index.html`，粘贴 JSON、拖入文件或用「打开文件」选择一个样本。默认用相册示例演示 Swift，可更改模型名、切换语言或在支持时勾选「仅生成类型」。输入变化后自动转换，切换文件名可分别复制或下载 Objective-C 的 `.h`、`.m` 及 Java 的各个文件。
+打开 `.官网/index.html`，粘贴 JSON、拖入文件或用「打开文件」选择一个样本。默认用相册示例演示 Swift，可更改模型名、切换语言或在支持时勾选「仅生成类型」。输入变化后自动转换，切换文件名可分别复制或下载 Objective-C 的 `.h`、`.m` 及 Java 的各个文件。
 
 - 可选 Swift、Dart、Objective-C、TypeScript、Kotlin、Java、Go、Python、Rust、C# 和 JSON Schema。Swift 传入 `initializers=false` 和 `coding-keys=false`，最终输出由引擎决定。
 - 仅接受标准 JSON，一次最多 5 MiB。模型名称使用英文字母、数字和下划线，首位不能为数字。语法错误时旧结果失效，修正后重新生成。格式化保留原数字文本。
@@ -41,7 +41,7 @@ npm ci \
 npm run build
 ```
 
-[构建入口](./JobsQuicktype.mjs) 从自身位置解析源码，使用锁定版本的 esbuild 打包并压缩引擎，收集依赖许可，合并为单个 HTML。它会同时覆盖两个部署目录中的 `官网/index.html`，不修改已安装副本或远程仓库。重新部署后新版本才会生效。
+[构建入口](./JobsQuicktype.mjs) 从自身位置解析源码，使用锁定版本的 esbuild 打包并压缩引擎，收集依赖许可，合并为单个 HTML。它会同时覆盖两个部署目录中的 `.官网/index.html`，不修改已安装副本或远程仓库。重新部署后新版本才会生效。
 
 ## <span id="jobs-toc-heading-4" data-jobs-toc="v2">三、源码与验证 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 

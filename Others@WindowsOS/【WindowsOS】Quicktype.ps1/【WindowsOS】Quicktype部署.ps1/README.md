@@ -26,7 +26,7 @@
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、复制与运行 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-目标为 Windows 10 / 11、[**Windows PowerShell**](https://learn.microsoft.com/powershell/) 5.1 或更高版本。保留同名的 `.cmd` 和 `.ps1`，遵守本机执行策略。请带走整个功能文件夹，保留脚本旁的 [`官网/index.html`](./官网/index.html)。运行时无需克隆 quicktype、安装 Node.js 或下载前端依赖。
+目标为 Windows 10 / 11、[**Windows PowerShell**](https://learn.microsoft.com/powershell/) 5.1 或更高版本。保留同名的 `.cmd` 和 `.ps1`，遵守本机执行策略。请带走整个功能文件夹，保留脚本旁的 [`.官网/index.html`](./.官网/index.html)。运行时无需克隆 quicktype、安装 Node.js 或下载前端依赖。
 
 空回车通过自述页，在 [**fzf**](https://github.com/junegunn/fzf) 用上下键选择，回车确认，左键返回，Esc 或 Ctrl+C 取消。缺少工具时，可经确认调用 `winget` 安装。本包可脱离 `Common/` 运行。
 

@@ -18,7 +18,7 @@
 
 ## 🔥 <span id="前言">前言</span>
 
-> 当前总行数：11（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：12（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 Jobs Windows 工具公共函数；仅供各入口加载，不自动执行业务。；Jobs enter-choice emphasis is display-only; input and business decisions stay with callers.
 
@@ -27,6 +27,7 @@ Jobs Windows 工具公共函数；仅供各入口加载，不自动执行业务�
 - 实施文件：[同名脚本](<./JobsTools.ps1>)。保留现有参数、调用协议与失败退出码；由原业务入口或测试协调器通过包内完整路径调用，不因包装新增业务或改变授权。
 - Windows 原生实现最低版本以源码 `#requires` 和对应平台说明为准；中文源码保留 UTF-8 BOM，暂未把 MacOS 上的 AST 解析等同于 Windows 5.1 原生执行。
 - 资源仍从文件实际位置解析原平台／功能根；整包移动时保留上级业务、依赖与夹具布局，不依赖调用工作目录。
+- 仅下载 Mock 数据时加载 [GitHealth.psm1](./GitHealth.psm1)，检查并按需安装或升级 Git for Windows。复制该功能时保留同目录模块。
 - 运行时自述、交互和日志仍由当前实施层负责；纯载入的函数库不增加阻塞确认，不独立接管终端。
 
 ## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、验证与边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->

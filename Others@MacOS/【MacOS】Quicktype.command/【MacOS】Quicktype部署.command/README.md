@@ -26,7 +26,7 @@
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、复制与运行 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
-使用 macOS 12 或更高版本与系统 `/bin/zsh`。请带走整个功能文件夹，保留脚本旁的 [`官网/index.html`](./官网/index.html)。运行时无需克隆 quicktype、安装 Node.js 或下载前端依赖。
+使用 macOS 12 或更高版本与系统 `/bin/zsh`。请带走整个功能文件夹，保留脚本旁的 [`.官网/index.html`](./.官网/index.html)。运行时无需克隆 quicktype、安装 Node.js 或下载前端依赖。
 
 空回车通过自述页，在 [**fzf**](https://github.com/junegunn/fzf) 用上下键选择，回车确认，左键返回，Esc 或 Ctrl+C 取消。缺少工具时，已安装 [**Homebrew**](https://brew.sh/) 时可经确认补装。终端会显示本次临时日志位置。
 

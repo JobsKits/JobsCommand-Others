@@ -30,7 +30,7 @@
 | MacOS | [zsh](<../Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/【MacOS】Quicktype部署.command>) | [zsh](<../Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype反部署.command/【MacOS】Quicktype反部署.command>) | `~/Library/Application Support/JobsQuicktype`，文件锁与临时日志 |
 | WindowsOS | [CMD](<../Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/【WindowsOS】Quicktype部署.cmd>) · [PowerShell](<../Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/【WindowsOS】Quicktype部署.ps1>) | [CMD](<../Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype反部署.ps1/【WindowsOS】Quicktype反部署.cmd>) · [PowerShell](<../Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype反部署.ps1/【WindowsOS】Quicktype反部署.ps1>) | `%LOCALAPPDATA%\JobsQuicktype`，命名互斥量与终端日志 |
 
-- [MacOS 工具包](<../Others@MacOS/【MacOS】Quicktype.command/README.md>)和 [WindowsOS 工具包](<../Others@WindowsOS/【WindowsOS】Quicktype.ps1/README.md>)各包含部署及反部署子目录。构建器将网页写入两个部署子目录的 `官网/index.html`，脚本从自身位置加载。反部署不依赖原网页。
+- [MacOS 工具包](<../Others@MacOS/【MacOS】Quicktype.command/README.md>)和 [WindowsOS 工具包](<../Others@WindowsOS/【WindowsOS】Quicktype.ps1/README.md>)各包含部署及反部署子目录。构建器将网页写入两个部署子目录的 `.官网/index.html`，脚本从自身位置加载。反部署不依赖原网页。
 - 本地是菜单首项，部署时复制单个网页并打开浏览器，终端退出后可继续使用。收据记录目录归属与页面摘要，更新期间同时保留旧摘要。反部署保留内容有变化的文件、原有目录和共享工具。
 - GitHub Pages 只处理确认的公开仓库与单个目标。同版跳过提交，检测发布源和目标版本变化。首次建仓与发布分开确认。撤下网页保留仓库、历史和 Pages 配置，未包含撤销账号授权或卸载共享工具。
 - 既有整站构建会覆盖分支时，请使用独立仓库。未对 JobsDocs 或其工作流作任何修改。
@@ -46,7 +46,7 @@
 | 项目 | 实际结果 |
 | --- | --- |
 | 构建 | 隔离环境按锁文件重新安装构建依赖，重建网页与双端成品逐字节一致，600306 字节 |
-| 目录迁移回归（2026-12-27） | macOS zsh 与 macOS 上的 PowerShell 7.7.1 从无关工作目录验证整包改名、单独复制子目录、重复部署、反部署保留无关文件。仅保留旧网页目录时，两端自检均拒绝。隔离重建只生成两份 `官网/index.html`，与随包原件逐字节一致。 |
+| 目录迁移回归（2026-12-27） | macOS zsh 与 macOS 上的 PowerShell 7.7.1 从无关工作目录验证整包改名、单独复制子目录、重复部署、反部署保留无关文件。仅保留旧网页目录时，两端自检均拒绝。隔离重建只生成两份 `.官网/index.html`，与随包原件逐字节一致。 |
 | 本地生命周期 | 原生 macOS zsh 和 macOS 上的 PowerShell 7.7.1 已验证目录迁移、独立工作目录、自检、重复运行、升级、外部修改保护、反部署及保留其它文件 |
 | 交互与模拟发布 | Mac 已实测 fzf。两端各 27 项模拟网络用例通过，覆盖新建、更新、跳过、撤下、根目录、子目录、权限、取消、版本变动与外部文件保护 |
 | 浏览器 | 断网 Chrome 检查 1270 × 790 浅色及 390 × 844 深色布局，11 种输出、导入、清空、格式化、错误恢复、仅生成类型、多文件切换与下载均通过。复制使用隔离的剪贴板替身，页面无外部请求 |

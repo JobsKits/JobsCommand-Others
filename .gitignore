@@ -31,3 +31,7 @@ work/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Graphify 生成的图谱、报告和缓存只保留在本机。
+.graphify-out/
+graphify-out/

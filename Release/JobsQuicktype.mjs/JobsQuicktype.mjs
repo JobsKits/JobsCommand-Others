@@ -42,7 +42,7 @@ if (!html.startsWith("<!doctype html><!-- JobsQuicktype:v1 -->\n") || Buffer.byt
 }
 for (const [system, suffix] of [["MacOS", "command"], ["WindowsOS", "ps1"]]) {
   const name = `【${system}】Quicktype`;
-  const folder = path.resolve(here, "../..", `Others@${system}`, `${name}.${suffix}`, `${name}部署.${suffix}`, "官网");
+  const folder = path.resolve(here, "../..", `Others@${system}`, `${name}.${suffix}`, `${name}部署.${suffix}`, ".官网");
   await mkdir(folder, { recursive: true });
   await writeFile(path.join(folder, "index.html"), html);
   console.log(system, Buffer.byteLength(html), "bytes");

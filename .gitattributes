@@ -28,8 +28,8 @@
 "/Others@MacOS/【MacOS】🧮双击文件数统计.command/README.md" filter=jobs-markdown-toc
 "/Others@MacOS/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/README.md" filter=jobs-markdown-toc
-"/Others@MacOS/\343\200\220MacOS\343\200\221Xcode\347\274\226\350\257\221\350\200\227\346\227\266\350\217\234\345\215\225\346\240\217.command/README.md" filter=jobs-markdown-toc
-"/Others@MacOS/\343\200\220MacOS\343\200\221Jobs\350\256\241\345\210\222\344\273\273\345\212\241.command/Scripts/README.md" filter=jobs-markdown-toc
+"/Others@MacOS/【MacOS】Xcode编译耗时菜单栏.command/README.md" filter=jobs-markdown-toc
+"/Others@MacOS/【MacOS】Jobs计划任务.command/Scripts/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/【WindowsOS】Caddy本地域名映射.ps1/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/【WindowsOS】JobsKeyboardRecorder.ps1/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/【WindowsOS】Jobs计划任务.ps1/README.md" filter=jobs-markdown-toc
@@ -49,8 +49,8 @@
 "/Others@WindowsOS/【WindowsOS】导出Mermaid图.ps1/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/【WindowsOS】静态网页截全图.ps1/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/【WindowsOS】Mock服务.ps1/MockServer.ps1/README.md" filter=jobs-markdown-toc
-"/Others@MacOS/\343\200\220MacOS\343\200\221\350\277\236\346\216\245\346\227\266\351\227\264\350\203\266\345\233\212.command/README.md" filter=jobs-markdown-toc
-"/Others@MacOS/\343\200\220MacOS\343\200\221\360\237\247\254MD5.command/README.md" filter=jobs-markdown-toc
+"/Others@MacOS/【MacOS】连接时间胶囊.command/README.md" filter=jobs-markdown-toc
+"/Others@MacOS/【MacOS】🧬MD5.command/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/Common/FileVolumeWorkflow.ps1/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/Common/FileVolumes.ps1/README.md" filter=jobs-markdown-toc
 "/Others@WindowsOS/Common/JobsTools.ps1/README.md" filter=jobs-markdown-toc
@@ -69,10 +69,10 @@
 
 # Quicktype 网页按 LF 校验，平台脚本使用原生换行。
 "/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/【MacOS】Quicktype部署.command" text eol=lf
-"/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/官网/index.html" text eol=lf
+"/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype部署.command/.官网/index.html" text eol=lf
 "/Others@MacOS/【MacOS】Quicktype.command/【MacOS】Quicktype反部署.command/【MacOS】Quicktype反部署.command" text eol=lf
 "/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/【WindowsOS】Quicktype部署.ps1" text eol=crlf
-"/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/官网/index.html" text eol=lf
+"/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype部署.ps1/.官网/index.html" text eol=lf
 "/Others@WindowsOS/【WindowsOS】Quicktype.ps1/【WindowsOS】Quicktype反部署.ps1/【WindowsOS】Quicktype反部署.ps1" text eol=crlf
 
 # Public project website

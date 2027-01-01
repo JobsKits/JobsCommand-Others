@@ -392,7 +392,7 @@ function Get-PageDigest([byte[]]$Bytes) {
 # 部署端只读取脚本旁的网页，反部署端独立运行。
 function Read-Site {
     if ($RemovePage) { return }
-    $path = [IO.Path]::Combine($PSScriptRoot, '官网', 'index.html')
+    $path = [IO.Path]::Combine($PSScriptRoot, '.官网', 'index.html')
     Assert-PlainPath $path
     $item = Get-Item -LiteralPath $path -Force -ErrorAction Stop
     if ($item.PSIsContainer -or $item.Length -gt 1048575) { throw '网页不是有效的单文件发布包。' }
